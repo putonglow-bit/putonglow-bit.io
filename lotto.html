@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>6/45 로또 5게임 추첨기</title>
+    <style>
+      body {
+        background: linear-gradient(
+          125deg,
+          #e0f7fa 0%,
+          #fffde7 45%,
+          #e8f5e9 78%,
+          #fff3e0 100%
+        );
+        background-size: 200% 200%;
+        min-height: 100vh;
+        margin: 0;
+        font-family: "Segoe UI", sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 48px 16px 64px;
+      }
+
+      h1 {
+        background: linear-gradient(
+          90deg,
+          #0284c7 0%,
+          #10b981 52%,
+          #f59e0b 100%
+        );
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        font-size: 2.4rem;
+        font-weight: 900;
+        letter-spacing: 2px;
+        margin: 0 0 20px;
+        text-align: center;
+        filter: drop-shadow(0 3px 8px rgba(16, 185, 129, 0.22));
+      }
+
+      .draw-btn {
+        padding: 12px 28px;
+        margin-bottom: 32px;
+        border: none;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #0284c7 0%, #10b981 100%);
+        color: #ffffff;
+        font-size: 1.05rem;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        cursor: pointer;
+        box-shadow: 0 8px 18px rgba(16, 185, 129, 0.28);
+        transition:
+          transform 0.2s ease,
+          box-shadow 0.2s ease,
+          filter 0.2s ease;
+      }
+
+      .draw-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 24px rgba(2, 132, 199, 0.32);
+        filter: brightness(1.04);
+      }
+
+      .draw-btn:active {
+        transform: translateY(0) scale(0.98);
+      }
+
+      @keyframes popIn {
+        0% {
+          opacity: 0;
+          transform: translateY(20px) scale(0.5) rotate(-12deg);
+        }
+        65% {
+          opacity: 1;
+          transform: translateY(-6px) scale(1.06) rotate(2deg);
+        }
+        85% {
+          transform: translateY(2px) scale(0.98);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0) scale(1) rotate(0deg);
+        }
+      }
+
+      .games-list {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        width: 100%;
+        max-width: 820px;
+      }
+
+      .lotto-wrap {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        padding: 16px 20px;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.65);
+        backdrop-filter: blur(8px);
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      }
+
+      .game-label {
+        font-weight: 800;
+        font-size: 0.95rem;
+        color: #334155;
+        background: #e2e8f0;
+        padding: 6px 12px;
+        border-radius: 999px;
+        margin-right: 4px;
+      }
+
+      .redraw-btn {
+        margin-left: 6px;
+        padding: 7px 14px;
+        border: 1.5px solid #0284c7;
+        border-radius: 999px;
+        background: #ffffff;
+        color: #0284c7;
+        font-size: 0.85rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition:
+          background-color 0.18s ease,
+          color 0.18s ease,
+          transform 0.18s ease;
+      }
+
+      .redraw-btn:hover {
+        background: #0284c7;
+        color: #ffffff;
+        transform: translateY(-1px);
+      }
+
+      .redraw-btn:active {
+        transform: scale(0.97);
+      }
+
+      .lotto-wrap > div.ball {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 56px;
+        height: 56px;
+        border: 2px solid rgba(255, 255, 255, 0.92);
+        border-radius: 50%;
+        margin: 0 4px;
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #0f172a;
+        cursor: pointer;
+        opacity: 0;
+        animation: popIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        transition:
+          transform 0.22s ease,
+          box-shadow 0.22s ease;
+      }
+
+      .ball-1-10 {
+        background: radial-gradient(
+          circle at 30% 25%,
+          #ffffff 0%,
+          #fde047 45%,
+          #f59e0b 100%
+        );
+        box-shadow:
+          0 8px 18px rgba(245, 158, 11, 0.35),
+          inset 0 -5px 10px rgba(217, 119, 6, 0.28);
+      }
+
+      .ball-11-20 {
+        background: radial-gradient(
+          circle at 30% 25%,
+          #ffffff 0%,
+          #7dd3fc 45%,
+          #0284c7 100%
+        );
+        box-shadow:
+          0 8px 18px rgba(2, 132, 199, 0.35),
+          inset 0 -5px 10px rgba(3, 105, 161, 0.28);
+      }
+
+      .ball-21-30 {
+        background: radial-gradient(
+          circle at 30% 25%,
+          #ffffff 0%,
+          #fca5a5 45%,
+          #ef4444 100%
+        );
+        color: #ffffff;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+        box-shadow:
+          0 8px 18px rgba(239, 68, 68, 0.35),
+          inset 0 -5px 10px rgba(185, 28, 28, 0.28);
+      }
+
+      .ball-31-40 {
+        background: radial-gradient(
+          circle at 30% 25%,
+          #ffffff 0%,
+          #cbd5e1 45%,
+          #64748b 100%
+        );
+        color: #ffffff;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+        box-shadow:
+          0 8px 18px rgba(100, 116, 139, 0.35),
+          inset 0 -5px 10px rgba(51, 65, 85, 0.28);
+      }
+
+      .ball-41-45 {
+        background: radial-gradient(
+          circle at 30% 25%,
+          #ffffff 0%,
+          #6ee7b7 45%,
+          #10b981 100%
+        );
+        box-shadow:
+          0 8px 18px rgba(16, 185, 129, 0.35),
+          inset 0 -5px 10px rgba(4, 120, 87, 0.28);
+      }
+
+      .lotto-wrap > div.ball::before {
+        content: "";
+        position: absolute;
+        top: 6px;
+        left: 12px;
+        width: 20px;
+        height: 9px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.78);
+        transform: rotate(-22deg);
+        pointer-events: none;
+      }
+
+      .lotto-wrap > div.ball:hover {
+        transform: translateY(-6px) scale(1.08);
+        box-shadow:
+          0 14px 24px rgba(15, 23, 42, 0.22),
+          inset 0 -5px 10px rgba(0, 0, 0, 0.2);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>6/45 당신의 인생을 빛나게!</h1>
+    <button type="button" id="drawBtn" class="draw-btn">
+      5게임 한번에 뽑기
+    </button>
+    <div id="lottoContainer" class="games-list"></div>
+
+    <script>
+      const GAME_COUNT = 5;
+      const lottoContainer = document.querySelector("#lottoContainer");
+      let currentGames = [];
+
+      function pickMainNumbers() {
+        const picked = [];
+
+        while (picked.length < 6) {
+          const num = Math.floor(Math.random() * 45) + 1;
+          if (!picked.includes(num)) {
+            picked.push(num);
+          }
+        }
+
+        return picked.sort((a, b) => a - b);
+      }
+
+      function getBallColorClass(num) {
+        if (num <= 10) return "ball-1-10";
+        if (num <= 20) return "ball-11-20";
+        if (num <= 30) return "ball-21-30";
+        if (num <= 40) return "ball-31-40";
+        return "ball-41-45";
+      }
+
+      function renderGameHtml(numbers, gameIndex, useStaggerDelay = true) {
+        const baseDelay = useStaggerDelay ? gameIndex * 0.12 : 0;
+        let rowHtml = `<div class="lotto-wrap" data-game-index="${gameIndex}"><span class="game-label">${gameIndex + 1}게임</span>`;
+
+        for (let i = 0; i < numbers.length; i++) {
+          const num = numbers[i];
+          const colorClass = getBallColorClass(num);
+          const delay = (baseDelay + i * 0.05).toFixed(2);
+          rowHtml += `<div class="ball ${colorClass}" data-ball-num="${num}" style="animation-delay: ${delay}s;">${num}</div>`;
+        }
+
+        rowHtml += `<button type="button" class="redraw-btn" data-game-index="${gameIndex}">${gameIndex + 1}게임 다시 뽑기</button>`;
+        rowHtml += "</div>";
+
+        return rowHtml;
+      }
+
+      function replaceSingleGameRow(gameIndex) {
+        const targetRow = lottoContainer.querySelector(
+          `.lotto-wrap[data-game-index="${gameIndex}"]`,
+        );
+        if (!targetRow || !currentGames[gameIndex]) return;
+
+        const temp = document.createElement("div");
+        temp.innerHTML = renderGameHtml(
+          currentGames[gameIndex],
+          gameIndex,
+          false,
+        ).trim();
+        targetRow.replaceWith(temp.firstElementChild);
+      }
+
+      function syncAllGameRows() {
+        let allHtml = "";
+        for (let g = 0; g < currentGames.length; g++) {
+          allHtml += renderGameHtml(currentGames[g], g, true);
+        }
+        lottoContainer.innerHTML = allHtml;
+      }
+
+      function redrawSingleGame(gameIndex) {
+        if (!currentGames[gameIndex]) return;
+
+        currentGames[gameIndex] = pickMainNumbers();
+        replaceSingleGameRow(gameIndex);
+      }
+
+      function renderAllGames() {
+        currentGames = [];
+        for (let g = 0; g < GAME_COUNT; g++) {
+          currentGames.push(pickMainNumbers());
+        }
+        syncAllGameRows();
+      }
+
+      lottoContainer.addEventListener("click", (event) => {
+        const btn = event.target.closest(".redraw-btn");
+        if (!btn) return;
+
+        const gameIndex = Number(btn.dataset.gameIndex);
+        redrawSingleGame(gameIndex);
+      });
+
+      document
+        .querySelector("#drawBtn")
+        .addEventListener("click", renderAllGames);
+      renderAllGames();
+    </script>
+  </body>
+</html>
