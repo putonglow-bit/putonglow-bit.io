@@ -475,12 +475,12 @@
       .draw-btn {
         position: relative;
         overflow: hidden;
-        padding: 13px 32px;
+        padding: 13px 28px;
         border: 1px solid rgba(255, 255, 255, 0.24);
         border-radius: 999px;
         background: var(--primary-btn-gradient);
         color: var(--primary-btn-text);
-        font-size: clamp(0.94rem, 3.5vw, 1.03rem);
+        font-size: clamp(0.92rem, 3.3vw, 1rem);
         font-weight: 700;
         letter-spacing: -0.01em;
         cursor: pointer;
@@ -525,6 +525,34 @@
 
       .draw-btn.is-bursting {
         animation: btnPressSnap 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .five-draw-btn {
+        padding: 12px 20px;
+        border: 1px solid var(--chip-border);
+        border-radius: 999px;
+        background: rgba(20, 26, 38, 0.85);
+        color: var(--accent-color);
+        font-size: clamp(0.86rem, 3vw, 0.94rem);
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        cursor: pointer;
+        transition:
+          background 0.2s ease,
+          color 0.2s ease,
+          border-color 0.2s ease,
+          transform 0.2s ease;
+      }
+
+      .five-draw-btn:hover {
+        background: var(--accent-hover-bg);
+        color: var(--accent-hover-text);
+        border-color: rgba(248, 250, 252, 0.22);
+        transform: translateY(-1px);
+      }
+
+      .five-draw-btn:active {
+        transform: scale(0.97);
       }
 
       .copy-btn {
@@ -792,6 +820,147 @@
         animation: none;
       }
 
+      /* 5게임 추첨 팝업박스 */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 40;
+        background: rgba(3, 5, 9, 0.76);
+        backdrop-filter: blur(6px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+
+      .modal-backdrop.is-open {
+        display: flex;
+      }
+
+      .modal-box {
+        width: 100%;
+        max-width: 560px;
+        max-height: 88vh;
+        overflow-y: auto;
+        background: #0e131e;
+        border: 1px solid var(--panel-border);
+        border-radius: 24px;
+        padding: 22px 20px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .modal-title {
+        margin: 0;
+        font-size: 1.05rem;
+        font-weight: 800;
+        color: #f8fafc;
+      }
+
+      .modal-close-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 1px solid var(--chip-border);
+        background: rgba(255, 255, 255, 0.04);
+        color: #cbd5e1;
+        font-size: 1rem;
+        font-weight: 700;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.2s ease, color 0.2s ease;
+      }
+
+      .modal-close-btn:hover {
+        background: rgba(255, 255, 255, 0.12);
+        color: #ffffff;
+      }
+
+      .modal-games-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .modal-game-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.025);
+        border: 1px solid rgba(226, 232, 240, 0.08);
+      }
+
+      .modal-game-label {
+        flex-shrink: 0;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--accent-color);
+        min-width: 44px;
+      }
+
+      .modal-balls {
+        --ball-size: 38px;
+        --ball-font: 0.95rem;
+        --ball-gap: 5px;
+        min-height: var(--ball-size);
+      }
+
+      .modal-footer-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 8px;
+        padding-top: 4px;
+      }
+
+      .modal-secondary-btn {
+        padding: 9px 15px;
+        border-radius: 999px;
+        border: 1px solid var(--chip-border);
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--chip-color);
+        font-size: 0.82rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s ease, color 0.2s ease;
+      }
+
+      .modal-secondary-btn:hover {
+        background: var(--accent-hover-bg);
+        color: var(--accent-hover-text);
+      }
+
+      .modal-primary-btn {
+        padding: 9px 18px;
+        border-radius: 999px;
+        border: none;
+        background: var(--primary-btn-gradient);
+        color: var(--primary-btn-text);
+        font-size: 0.82rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: transform 0.18s ease, filter 0.18s ease;
+      }
+
+      .modal-primary-btn:hover {
+        filter: brightness(1.05);
+        transform: translateY(-1px);
+      }
+
       .toast {
         position: fixed;
         left: 50%;
@@ -810,7 +979,7 @@
         transition:
           opacity 0.25s ease,
           transform 0.25s ease;
-        z-index: 30;
+        z-index: 50;
         white-space: nowrap;
       }
 
@@ -894,7 +1063,11 @@
         }
 
         .draw-btn {
-          padding: 11px 24px;
+          padding: 11px 22px;
+        }
+
+        .five-draw-btn {
+          padding: 10px 16px;
         }
 
         .copy-btn {
@@ -905,6 +1078,19 @@
         .pick-balls {
           --ball-size: clamp(34px, calc((100vw - 92px) / 6), 42px);
           --ball-font: clamp(0.88rem, 3.5vw, 1.02rem);
+          --ball-gap: 4px;
+        }
+
+        .modal-game-row {
+          flex-direction: column;
+          align-items: center;
+          gap: 6px;
+          padding: 10px 8px;
+        }
+
+        .modal-balls {
+          --ball-size: clamp(33px, calc((100vw - 96px) / 6), 40px);
+          --ball-font: clamp(0.86rem, 3.4vw, 1rem);
           --ball-gap: 4px;
         }
       }
@@ -954,6 +1140,9 @@
               <button type="button" id="drawBtn" class="draw-btn">
                 행운 번호 뽑기
               </button>
+              <button type="button" id="fiveDrawBtn" class="five-draw-btn">
+                5게임 한번에 추첨하기
+              </button>
               <button type="button" id="copyCurrentBtn" class="copy-btn" disabled>
                 번호 복사
               </button>
@@ -973,6 +1162,41 @@
             </div>
             <div id="geonyulBallsRow" class="balls-row pick-balls"></div>
           </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5게임 추첨 결과 팝업박스 -->
+    <div
+      id="fiveGameModal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="fiveGameModalTitle"
+    >
+      <div class="modal-box">
+        <div class="modal-header">
+          <h2 id="fiveGameModalTitle" class="modal-title">🍀 5게임 추첨 결과</h2>
+          <button
+            type="button"
+            id="closeModalBtn"
+            class="modal-close-btn"
+            aria-label="팝업 닫기"
+          >
+            ✕
+          </button>
+        </div>
+        <div id="modalGamesList" class="modal-games-list"></div>
+        <div class="modal-footer-actions">
+          <button type="button" id="redrawFiveBtn" class="modal-secondary-btn">
+            다시 추첨
+          </button>
+          <button type="button" id="copyFiveBtn" class="modal-secondary-btn">
+            5게임 복사
+          </button>
+          <button type="button" id="confirmFiveBtn" class="modal-primary-btn">
+            확인
+          </button>
         </div>
       </div>
     </div>
@@ -1087,11 +1311,13 @@
 
       let currentThemeName = null;
       let currentNumbers = null;
+      let fiveGameSets = [];
       let historyRecords = loadHistory();
       let geonyulDailyPick = getOrCreateDailyGeonyulPick();
       let toastTimer = null;
 
       const drawBtn = document.querySelector("#drawBtn");
+      const fiveDrawBtn = document.querySelector("#fiveDrawBtn");
       const copyCurrentBtn = document.querySelector("#copyCurrentBtn");
       const currentBallsRow = document.querySelector("#currentBallsRow");
       const geonyulBallsRow = document.querySelector("#geonyulBallsRow");
@@ -1101,6 +1327,13 @@
       const copyPickBtn = document.querySelector("#copyPickBtn");
       const dailyMessageEl = document.querySelector("#dailyMessage");
       const toastEl = document.querySelector("#toast");
+
+      const fiveGameModal = document.querySelector("#fiveGameModal");
+      const modalGamesList = document.querySelector("#modalGamesList");
+      const closeModalBtn = document.querySelector("#closeModalBtn");
+      const redrawFiveBtn = document.querySelector("#redrawFiveBtn");
+      const copyFiveBtn = document.querySelector("#copyFiveBtn");
+      const confirmFiveBtn = document.querySelector("#confirmFiveBtn");
 
       function populateStarfield() {
         const farLayer = document.querySelector("#starLayerFar");
@@ -1339,6 +1572,30 @@
         historyListEl.innerHTML = html;
       }
 
+      function drawFiveGamesAndSave() {
+        fiveGameSets = Array.from({ length: 5 }, () => pickSixNumbers());
+        modalGamesList.innerHTML = fiveGameSets
+          .map(
+            (nums, idx) =>
+              `<div class="modal-game-row"><span class="modal-game-label">${idx + 1}게임</span><div class="balls-row modal-balls">${createBallsHtml(nums, true)}</div></div>`
+          )
+          .join("");
+
+        for (const nums of fiveGameSets) {
+          addHistoryRecord(nums);
+        }
+      }
+
+      function openFiveGameModal() {
+        applyRandomTheme();
+        drawFiveGamesAndSave();
+        fiveGameModal.classList.add("is-open");
+      }
+
+      function closeFiveGameModal() {
+        fiveGameModal.classList.remove("is-open");
+      }
+
       drawBtn.addEventListener("click", () => {
         drawBtn.classList.remove("is-bursting");
         void drawBtn.offsetWidth;
@@ -1348,6 +1605,37 @@
         currentNumbers = pickSixNumbers();
         renderCurrentNumbers(currentNumbers);
         addHistoryRecord(currentNumbers);
+      });
+
+      fiveDrawBtn.addEventListener("click", () => {
+        openFiveGameModal();
+      });
+
+      redrawFiveBtn.addEventListener("click", () => {
+        applyRandomTheme();
+        drawFiveGamesAndSave();
+      });
+
+      copyFiveBtn.addEventListener("click", async () => {
+        if (!fiveGameSets.length) return;
+        const formatted = fiveGameSets
+          .map((nums, idx) => `${idx + 1}게임: ${nums.join(", ")}`)
+          .join("\n");
+        try {
+          await copyTextToClipboard(formatted);
+          showToast("5게임 번호가 복사되었습니다.");
+        } catch {
+          showToast("복사에 실패했습니다.");
+        }
+      });
+
+      confirmFiveBtn.addEventListener("click", closeFiveGameModal);
+      closeModalBtn.addEventListener("click", closeFiveGameModal);
+
+      fiveGameModal.addEventListener("click", (event) => {
+        if (event.target === fiveGameModal) {
+          closeFiveGameModal();
+        }
       });
 
       copyCurrentBtn.addEventListener("click", async () => {
