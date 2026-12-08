@@ -6,35 +6,65 @@
     <title>6/45 로또 5게임 추첨기</title>
     <style>
       :root {
-        --body-bg: linear-gradient(
-          125deg,
-          #e0f7fa 0%,
-          #fffde7 45%,
-          #e8f5e9 78%,
-          #fff3e0 100%
+        --body-bg: radial-gradient(
+            circle at 15% 15%,
+            rgba(212, 175, 55, 0.14) 0%,
+            transparent 42%
+          ),
+          radial-gradient(
+            circle at 85% 20%,
+            rgba(180, 83, 9, 0.16) 0%,
+            transparent 45%
+          ),
+          linear-gradient(145deg, #090d16 0%, #111827 52%, #1c1917 100%);
+        --title-gradient: linear-gradient(
+          95deg,
+          #fef08a 0%,
+          #eab308 38%,
+          #f59e0b 70%,
+          #fde68a 100%
         );
-        --title-gradient: linear-gradient(90deg, #0284c7 0%, #10b981 52%, #f59e0b 100%);
-        --title-shadow: rgba(16, 185, 129, 0.22);
-        --primary-btn-gradient: linear-gradient(90deg, #0284c7 0%, #10b981 100%);
-        --primary-btn-shadow: rgba(16, 185, 129, 0.28);
-        --primary-btn-hover-shadow: rgba(2, 132, 199, 0.32);
-        --accent-color: #0284c7;
-        --accent-hover-bg: #0284c7;
-        --chip-bg: #e2e8f0;
-        --chip-color: #334155;
+        --title-shadow: rgba(234, 179, 8, 0.25);
+        --primary-btn-gradient: linear-gradient(
+          110deg,
+          #b45309 0%,
+          #eab308 50%,
+          #ca8a04 100%
+        );
+        --primary-btn-text: #111827;
+        --primary-btn-shadow: rgba(234, 179, 8, 0.26);
+        --primary-btn-hover-shadow: rgba(250, 204, 21, 0.42);
+        --card-bg: rgba(17, 24, 39, 0.72);
+        --card-border: rgba(234, 179, 8, 0.24);
+        --card-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+        --accent-color: #facc15;
+        --accent-hover-bg: linear-gradient(110deg, #ca8a04 0%, #facc15 100%);
+        --accent-hover-text: #090d16;
+        --chip-bg: rgba(234, 179, 8, 0.14);
+        --chip-border: rgba(250, 204, 21, 0.32);
+        --chip-color: #fde68a;
+        --footer-bg: rgba(15, 23, 42, 0.78);
+        --footer-color: #e2e8f0;
+        --footer-border: rgba(234, 179, 8, 0.25);
+      }
+
+      * {
+        box-sizing: border-box;
       }
 
       body {
         background: var(--body-bg);
-        background-size: 200% 200%;
+        background-size: cover;
+        background-attachment: fixed;
         min-height: 100vh;
         margin: 0;
-        font-family: "Segoe UI", sans-serif;
+        font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+        color: #f8fafc;
         display: flex;
         flex-direction: column;
         align-items: center;
-        padding: 48px 16px 84px;
-        transition: background 0.4s ease;
+        padding: 52px 16px 90px;
+        transition: background 0.45s ease;
       }
 
       h1 {
@@ -42,27 +72,30 @@
         -webkit-background-clip: text;
         background-clip: text;
         color: transparent;
-        font-size: 2.4rem;
+        font-size: 2.35rem;
         font-weight: 900;
-        letter-spacing: 2px;
-        margin: 0 0 20px;
+        letter-spacing: 1.5px;
+        line-height: 1.32;
+        margin: 0 0 24px;
         text-align: center;
-        filter: drop-shadow(0 3px 8px var(--title-shadow));
+        filter: drop-shadow(0 4px 14px var(--title-shadow));
         transition: filter 0.3s ease;
       }
 
       .draw-btn {
-        padding: 12px 28px;
-        margin-bottom: 32px;
-        border: none;
+        padding: 13px 32px;
+        margin-bottom: 34px;
+        border: 1px solid rgba(254, 240, 138, 0.55);
         border-radius: 999px;
         background: var(--primary-btn-gradient);
-        color: #ffffff;
+        color: var(--primary-btn-text);
         font-size: 1.05rem;
-        font-weight: 700;
-        letter-spacing: 0.5px;
+        font-weight: 800;
+        letter-spacing: 0.6px;
         cursor: pointer;
-        box-shadow: 0 8px 18px var(--primary-btn-shadow);
+        box-shadow:
+          0 10px 24px var(--primary-btn-shadow),
+          inset 0 1px 1px rgba(255, 255, 255, 0.45);
         transition:
           transform 0.2s ease,
           box-shadow 0.2s ease,
@@ -71,8 +104,10 @@
 
       .draw-btn:hover {
         transform: translateY(-2px);
-        box-shadow: 0 12px 24px var(--primary-btn-hover-shadow);
-        filter: brightness(1.04);
+        box-shadow:
+          0 14px 30px var(--primary-btn-hover-shadow),
+          inset 0 1px 1px rgba(255, 255, 255, 0.6);
+        filter: brightness(1.06);
       }
 
       .draw-btn:active {
@@ -82,7 +117,7 @@
       @keyframes popIn {
         0% {
           opacity: 0;
-          transform: translateY(20px) scale(0.5) rotate(-12deg);
+          transform: translateY(20px) scale(0.55) rotate(-10deg);
         }
         65% {
           opacity: 1;
@@ -111,44 +146,49 @@
         justify-content: center;
         align-items: center;
         gap: 10px;
-        padding: 16px 20px;
-        border-radius: 20px;
-        background: rgba(255, 255, 255, 0.68);
-        backdrop-filter: blur(8px);
-        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+        padding: 18px 22px;
+        border-radius: 22px;
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        backdrop-filter: blur(14px);
+        box-shadow:
+          var(--card-shadow),
+          inset 0 1px 0 rgba(255, 255, 255, 0.06);
       }
 
       .game-label {
         font-weight: 800;
-        font-size: 0.95rem;
+        font-size: 0.92rem;
+        letter-spacing: 0.4px;
         color: var(--chip-color);
         background: var(--chip-bg);
-        padding: 6px 12px;
+        border: 1px solid var(--chip-border);
+        padding: 6px 13px;
         border-radius: 999px;
         margin-right: 4px;
       }
 
       .redraw-btn {
         margin-left: 6px;
-        padding: 7px 14px;
-        border: 1.5px solid var(--accent-color);
+        padding: 7px 15px;
+        border: 1px solid var(--chip-border);
         border-radius: 999px;
-        background: #ffffff;
+        background: rgba(15, 23, 42, 0.65);
         color: var(--accent-color);
-        font-size: 0.85rem;
+        font-size: 0.84rem;
         font-weight: 700;
         cursor: pointer;
         transition:
-          background-color 0.18s ease,
-          color 0.18s ease,
-          border-color 0.18s ease,
+          background 0.2s ease,
+          color 0.2s ease,
+          border-color 0.2s ease,
           transform 0.18s ease;
       }
 
       .redraw-btn:hover {
         background: var(--accent-hover-bg);
-        border-color: var(--accent-hover-bg);
-        color: #ffffff;
+        color: var(--accent-hover-text);
+        border-color: transparent;
         transform: translateY(-1px);
       }
 
@@ -163,11 +203,11 @@
         justify-content: center;
         width: 56px;
         height: 56px;
-        border: 2px solid rgba(255, 255, 255, 0.92);
+        border: 2px solid rgba(255, 255, 255, 0.45);
         border-radius: 50%;
         margin: 0 4px;
-        font-size: 1.5rem;
-        font-weight: bold;
+        font-size: 1.48rem;
+        font-weight: 800;
         color: #0f172a;
         cursor: pointer;
         opacity: 0;
@@ -179,66 +219,70 @@
 
       .ball-1-10 {
         background: radial-gradient(
-          circle at 30% 25%,
+          circle at 30% 24%,
           #ffffff 0%,
-          #fde047 45%,
-          #f59e0b 100%
+          #fde047 42%,
+          #d97706 100%
         );
         box-shadow:
-          0 8px 18px rgba(245, 158, 11, 0.35),
-          inset 0 -5px 10px rgba(217, 119, 6, 0.28);
+          0 10px 20px rgba(217, 119, 6, 0.36),
+          inset 0 -5px 10px rgba(120, 53, 15, 0.32);
       }
 
       .ball-11-20 {
         background: radial-gradient(
-          circle at 30% 25%,
-          #ffffff 0%,
-          #7dd3fc 45%,
-          #0284c7 100%
+          circle at 30% 24%,
+          #f0f9ff 0%,
+          #38bdf8 44%,
+          #0369a1 100%
         );
+        color: #ffffff;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
         box-shadow:
-          0 8px 18px rgba(2, 132, 199, 0.35),
-          inset 0 -5px 10px rgba(3, 105, 161, 0.28);
+          0 10px 20px rgba(3, 105, 161, 0.38),
+          inset 0 -5px 10px rgba(12, 74, 110, 0.35);
       }
 
       .ball-21-30 {
         background: radial-gradient(
-          circle at 30% 25%,
-          #ffffff 0%,
-          #fca5a5 45%,
-          #ef4444 100%
+          circle at 30% 24%,
+          #fff1f2 0%,
+          #fb7185 44%,
+          #be123c 100%
         );
         color: #ffffff;
-        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
         box-shadow:
-          0 8px 18px rgba(239, 68, 68, 0.35),
-          inset 0 -5px 10px rgba(185, 28, 28, 0.28);
+          0 10px 20px rgba(190, 18, 60, 0.38),
+          inset 0 -5px 10px rgba(136, 19, 55, 0.35);
       }
 
       .ball-31-40 {
         background: radial-gradient(
-          circle at 30% 25%,
-          #ffffff 0%,
-          #cbd5e1 45%,
-          #64748b 100%
+          circle at 30% 24%,
+          #f8fafc 0%,
+          #94a3b8 44%,
+          #334155 100%
         );
         color: #ffffff;
-        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
         box-shadow:
-          0 8px 18px rgba(100, 116, 139, 0.35),
-          inset 0 -5px 10px rgba(51, 65, 85, 0.28);
+          0 10px 20px rgba(51, 65, 85, 0.42),
+          inset 0 -5px 10px rgba(15, 23, 42, 0.38);
       }
 
       .ball-41-45 {
         background: radial-gradient(
-          circle at 30% 25%,
-          #ffffff 0%,
-          #6ee7b7 45%,
-          #10b981 100%
+          circle at 30% 24%,
+          #ecfdf5 0%,
+          #34d399 44%,
+          #047857 100%
         );
+        color: #ffffff;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.32);
         box-shadow:
-          0 8px 18px rgba(16, 185, 129, 0.35),
-          inset 0 -5px 10px rgba(4, 120, 87, 0.28);
+          0 10px 20px rgba(4, 120, 87, 0.38),
+          inset 0 -5px 10px rgba(6, 78, 59, 0.35);
       }
 
       .lotto-wrap > div.ball::before {
@@ -249,7 +293,7 @@
         width: 20px;
         height: 9px;
         border-radius: 50%;
-        background: rgba(255, 255, 255, 0.78);
+        background: rgba(255, 255, 255, 0.72);
         transform: rotate(-22deg);
         pointer-events: none;
       }
@@ -257,8 +301,8 @@
       .lotto-wrap > div.ball:hover {
         transform: translateY(-6px) scale(1.08);
         box-shadow:
-          0 14px 24px rgba(15, 23, 42, 0.22),
-          inset 0 -5px 10px rgba(0, 0, 0, 0.2);
+          0 16px 28px rgba(0, 0, 0, 0.48),
+          0 0 16px rgba(250, 204, 21, 0.25);
       }
 
       .copyright-footer {
@@ -267,19 +311,20 @@
         bottom: 14px;
         font-size: 0.78rem;
         font-weight: 600;
-        color: #475569;
-        background: rgba(255, 255, 255, 0.75);
-        backdrop-filter: blur(6px);
-        padding: 5px 11px;
+        color: var(--footer-color);
+        background: var(--footer-bg);
+        border: 1px solid var(--footer-border);
+        backdrop-filter: blur(10px);
+        padding: 6px 12px;
         border-radius: 999px;
-        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
         user-select: none;
         z-index: 10;
       }
     </style>
   </head>
   <body>
-    <h1>6/45 당신의 인생을 빛나게! <br>🍀오늘의 행운 번호🍀</h1>
+    <h1>6/45 당신의 인생을 빛나게! <br />🍀오늘의 행운 번호🍀</h1>
     <button type="button" id="drawBtn" class="draw-btn">
       5게임 한번에 뽑기
     </button>
@@ -289,64 +334,88 @@
     <script>
       const COLOR_THEMES = [
         {
-          name: "mint-lemon",
+          name: "royal-gold-noir",
           bodyBg:
-            "linear-gradient(125deg, #e0f7fa 0%, #fffde7 45%, #e8f5e9 78%, #fff3e0 100%)",
+            "radial-gradient(circle at 15% 15%, rgba(212, 175, 55, 0.14) 0%, transparent 42%), radial-gradient(circle at 85% 20%, rgba(180, 83, 9, 0.16) 0%, transparent 45%), linear-gradient(145deg, #090d16 0%, #111827 52%, #1c1917 100%)",
           titleGradient:
-            "linear-gradient(90deg, #0284c7 0%, #10b981 52%, #f59e0b 100%)",
-          titleShadow: "rgba(16, 185, 129, 0.22)",
-          primaryBtnGradient: "linear-gradient(90deg, #0284c7 0%, #10b981 100%)",
+            "linear-gradient(95deg, #fef08a 0%, #eab308 38%, #f59e0b 70%, #fde68a 100%)",
+          titleShadow: "rgba(234, 179, 8, 0.25)",
+          primaryBtnGradient:
+            "linear-gradient(110deg, #b45309 0%, #eab308 50%, #ca8a04 100%)",
+          primaryBtnText: "#111827",
+          primaryBtnShadow: "rgba(234, 179, 8, 0.26)",
+          primaryBtnHoverShadow: "rgba(250, 204, 21, 0.42)",
+          cardBg: "rgba(17, 24, 39, 0.72)",
+          cardBorder: "rgba(234, 179, 8, 0.24)",
+          accentColor: "#facc15",
+          accentHoverBg: "linear-gradient(110deg, #ca8a04 0%, #facc15 100%)",
+          accentHoverText: "#090d16",
+          chipBg: "rgba(234, 179, 8, 0.14)",
+          chipBorder: "rgba(250, 204, 21, 0.32)",
+          chipColor: "#fde68a",
+        },
+        {
+          name: "champagne-rose-velvet",
+          bodyBg:
+            "radial-gradient(circle at 18% 18%, rgba(244, 114, 182, 0.14) 0%, transparent 44%), radial-gradient(circle at 82% 22%, rgba(251, 191, 36, 0.13) 0%, transparent 46%), linear-gradient(145deg, #120914 0%, #1f1024 52%, #18121e 100%)",
+          titleGradient:
+            "linear-gradient(95deg, #fbcfe8 0%, #f9a8d4 35%, #fde68a 72%, #f5d0fe 100%)",
+          titleShadow: "rgba(244, 114, 182, 0.24)",
+          primaryBtnGradient:
+            "linear-gradient(110deg, #be185d 0%, #f472b6 52%, #fbbf24 100%)",
+          primaryBtnText: "#120914",
+          primaryBtnShadow: "rgba(244, 114, 182, 0.28)",
+          primaryBtnHoverShadow: "rgba(251, 207, 232, 0.4)",
+          cardBg: "rgba(31, 16, 36, 0.72)",
+          cardBorder: "rgba(244, 114, 182, 0.25)",
+          accentColor: "#f9a8d4",
+          accentHoverBg: "linear-gradient(110deg, #db2777 0%, #fbcfe8 100%)",
+          accentHoverText: "#120914",
+          chipBg: "rgba(244, 114, 182, 0.14)",
+          chipBorder: "rgba(249, 168, 212, 0.34)",
+          chipColor: "#fbcfe8",
+        },
+        {
+          name: "emerald-obsidian",
+          bodyBg:
+            "radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.14) 0%, transparent 44%), radial-gradient(circle at 85% 20%, rgba(212, 175, 55, 0.12) 0%, transparent 45%), linear-gradient(145deg, #06100e 0%, #0b1d19 52%, #111827 100%)",
+          titleGradient:
+            "linear-gradient(95deg, #a7f3d0 0%, #34d399 42%, #fde68a 82%, #6ee7b7 100%)",
+          titleShadow: "rgba(16, 185, 129, 0.24)",
+          primaryBtnGradient:
+            "linear-gradient(110deg, #047857 0%, #10b981 55%, #eab308 100%)",
+          primaryBtnText: "#06100e",
           primaryBtnShadow: "rgba(16, 185, 129, 0.28)",
-          primaryBtnHoverShadow: "rgba(2, 132, 199, 0.32)",
-          accentColor: "#0284c7",
-          accentHoverBg: "#0284c7",
-          chipBg: "#e0f2fe",
-          chipColor: "#0369a1",
+          primaryBtnHoverShadow: "rgba(52, 211, 153, 0.42)",
+          cardBg: "rgba(11, 29, 25, 0.74)",
+          cardBorder: "rgba(52, 211, 153, 0.24)",
+          accentColor: "#6ee7b7",
+          accentHoverBg: "linear-gradient(110deg, #059669 0%, #a7f3d0 100%)",
+          accentHoverText: "#06100e",
+          chipBg: "rgba(16, 185, 129, 0.14)",
+          chipBorder: "rgba(110, 231, 183, 0.32)",
+          chipColor: "#a7f3d0",
         },
         {
-          name: "coral-peach",
+          name: "sapphire-platinum",
           bodyBg:
-            "linear-gradient(125deg, #fff1f2 0%, #ffedd5 45%, #fef3c7 78%, #fce7f3 100%)",
+            "radial-gradient(circle at 16% 16%, rgba(96, 165, 250, 0.15) 0%, transparent 44%), radial-gradient(circle at 84% 20%, rgba(192, 132, 252, 0.13) 0%, transparent 45%), linear-gradient(145deg, #070c18 0%, #0f172a 52%, #17192c 100%)",
           titleGradient:
-            "linear-gradient(90deg, #e11d48 0%, #f97316 52%, #eab308 100%)",
-          titleShadow: "rgba(244, 63, 94, 0.22)",
-          primaryBtnGradient: "linear-gradient(90deg, #e11d48 0%, #f97316 100%)",
-          primaryBtnShadow: "rgba(249, 115, 22, 0.28)",
-          primaryBtnHoverShadow: "rgba(225, 29, 72, 0.32)",
-          accentColor: "#e11d48",
-          accentHoverBg: "#e11d48",
-          chipBg: "#ffe4e6",
-          chipColor: "#be123c",
-        },
-        {
-          name: "lavender-sky",
-          bodyBg:
-            "linear-gradient(125deg, #f3e8ff 0%, #e0e7ff 45%, #e0f2fe 78%, #fae8ff 100%)",
-          titleGradient:
-            "linear-gradient(90deg, #7c3aed 0%, #4f46e5 52%, #0284c7 100%)",
-          titleShadow: "rgba(124, 58, 237, 0.22)",
-          primaryBtnGradient: "linear-gradient(90deg, #7c3aed 0%, #3b82f6 100%)",
-          primaryBtnShadow: "rgba(99, 102, 241, 0.28)",
-          primaryBtnHoverShadow: "rgba(124, 58, 237, 0.32)",
-          accentColor: "#7c3aed",
-          accentHoverBg: "#7c3aed",
-          chipBg: "#ede9fe",
-          chipColor: "#5b21b6",
-        },
-        {
-          name: "emerald-citrus",
-          bodyBg:
-            "linear-gradient(125deg, #ecfdf5 0%, #f7fee7 45%, #fefce8 78%, #f0fdfa 100%)",
-          titleGradient:
-            "linear-gradient(90deg, #059669 0%, #65a30d 52%, #d97706 100%)",
-          titleShadow: "rgba(5, 150, 105, 0.22)",
-          primaryBtnGradient: "linear-gradient(90deg, #059669 0%, #84cc16 100%)",
-          primaryBtnShadow: "rgba(101, 163, 13, 0.28)",
-          primaryBtnHoverShadow: "rgba(5, 150, 105, 0.32)",
-          accentColor: "#059669",
-          accentHoverBg: "#059669",
-          chipBg: "#d1fae5",
-          chipColor: "#047857",
+            "linear-gradient(95deg, #f8fafc 0%, #93c5fd 38%, #e2e8f0 68%, #c4b5fd 100%)",
+          titleShadow: "rgba(147, 197, 253, 0.24)",
+          primaryBtnGradient:
+            "linear-gradient(110deg, #1d4ed8 0%, #60a5fa 52%, #e2e8f0 100%)",
+          primaryBtnText: "#070c18",
+          primaryBtnShadow: "rgba(96, 165, 250, 0.28)",
+          primaryBtnHoverShadow: "rgba(191, 219, 254, 0.4)",
+          cardBg: "rgba(15, 23, 42, 0.74)",
+          cardBorder: "rgba(147, 197, 253, 0.24)",
+          accentColor: "#93c5fd",
+          accentHoverBg: "linear-gradient(110deg, #2563eb 0%, #dbeafe 100%)",
+          accentHoverText: "#070c18",
+          chipBg: "rgba(96, 165, 250, 0.14)",
+          chipBorder: "rgba(147, 197, 253, 0.32)",
+          chipColor: "#dbeafe",
         },
       ];
 
@@ -359,11 +428,16 @@
         root.setProperty("--title-gradient", theme.titleGradient);
         root.setProperty("--title-shadow", theme.titleShadow);
         root.setProperty("--primary-btn-gradient", theme.primaryBtnGradient);
+        root.setProperty("--primary-btn-text", theme.primaryBtnText);
         root.setProperty("--primary-btn-shadow", theme.primaryBtnShadow);
         root.setProperty("--primary-btn-hover-shadow", theme.primaryBtnHoverShadow);
+        root.setProperty("--card-bg", theme.cardBg);
+        root.setProperty("--card-border", theme.cardBorder);
         root.setProperty("--accent-color", theme.accentColor);
         root.setProperty("--accent-hover-bg", theme.accentHoverBg);
+        root.setProperty("--accent-hover-text", theme.accentHoverText);
         root.setProperty("--chip-bg", theme.chipBg);
+        root.setProperty("--chip-border", theme.chipBorder);
         root.setProperty("--chip-color", theme.chipColor);
       }
 
