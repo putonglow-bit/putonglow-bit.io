@@ -33,13 +33,13 @@
         --primary-btn-text: #0b0e14;
         --primary-btn-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
         --primary-btn-hover-shadow: 0 14px 30px rgba(212, 175, 55, 0.24);
-        --card-bg: rgba(16, 20, 29, 0.78);
-        --card-border: rgba(226, 232, 240, 0.1);
-        --card-shadow: 0 16px 36px rgba(0, 0, 0, 0.48);
+        --card-bg: transparent;
+        --card-border: rgba(226, 232, 240, 0.12);
+        --card-shadow: none;
         --accent-color: #e5c97b;
         --accent-hover-bg: rgba(229, 201, 123, 0.14);
         --accent-hover-text: #f8fafc;
-        --chip-bg: rgba(148, 163, 184, 0.09);
+        --chip-bg: rgba(148, 163, 184, 0.08);
         --chip-border: rgba(226, 232, 240, 0.14);
         --chip-color: #cbd5e1;
         --footer-bg: rgba(13, 17, 26, 0.82);
@@ -346,14 +346,14 @@
         padding: 8px 14px;
         border: 1px solid var(--chip-border);
         border-radius: 999px;
-        background: var(--card-bg);
+        background: rgba(16, 20, 29, 0.55);
         color: var(--accent-color);
         font-size: 0.78rem;
         font-weight: 600;
         letter-spacing: -0.01em;
         cursor: pointer;
-        backdrop-filter: blur(14px);
-        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+        backdrop-filter: blur(12px);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
         transition:
           background 0.2s ease,
           color 0.2s ease,
@@ -413,10 +413,7 @@
         border-radius: 20px;
         background: var(--card-bg);
         border: 1px solid var(--card-border);
-        backdrop-filter: blur(16px);
-        box-shadow:
-          var(--card-shadow),
-          inset 0 1px 0 rgba(255, 255, 255, 0.04);
+        box-shadow: var(--card-shadow);
         transition: border-color 0.35s ease, background 0.35s ease;
       }
 
@@ -453,7 +450,7 @@
         padding: 7px 14px;
         border: 1px solid var(--chip-border);
         border-radius: 999px;
-        background: rgba(15, 20, 30, 0.65);
+        background: transparent;
         color: var(--accent-color);
         font-size: 0.82rem;
         font-weight: 600;
@@ -514,16 +511,9 @@
       }
 
       .ball-empty {
-        background: radial-gradient(
-          circle at 30% 24%,
-          rgba(148, 163, 184, 0.1) 0%,
-          rgba(30, 41, 59, 0.35) 62%,
-          rgba(15, 23, 42, 0.65) 100%
-        );
-        border-color: rgba(226, 232, 240, 0.12) !important;
-        box-shadow:
-          inset 0 2px 4px rgba(255, 255, 255, 0.04),
-          0 6px 14px rgba(0, 0, 0, 0.25);
+        background: transparent;
+        border-color: rgba(226, 232, 240, 0.16) !important;
+        box-shadow: none;
       }
 
       .ball-1-10 {
@@ -609,7 +599,7 @@
       }
 
       .balls-row > div.ball.ball-empty::before {
-        background: rgba(255, 255, 255, 0.12);
+        display: none;
       }
 
       .balls-row > div.ball.revealed::after {
@@ -818,12 +808,12 @@
           primaryBtnText: "#0b0e14",
           primaryBtnShadow: "0 10px 24px rgba(0, 0, 0, 0.42)",
           primaryBtnHoverShadow: "0 14px 30px rgba(212, 175, 55, 0.22)",
-          cardBg: "rgba(16, 20, 29, 0.78)",
-          cardBorder: "rgba(226, 232, 240, 0.1)",
+          cardBg: "transparent",
+          cardBorder: "rgba(226, 232, 240, 0.12)",
           accentColor: "#e5c97b",
           accentHoverBg: "rgba(229, 201, 123, 0.14)",
           accentHoverText: "#f8fafc",
-          chipBg: "rgba(148, 163, 184, 0.09)",
+          chipBg: "rgba(148, 163, 184, 0.08)",
           chipBorder: "rgba(226, 232, 240, 0.14)",
           chipColor: "#cbd5e1",
           starTint: "#f6e7be",
@@ -840,8 +830,8 @@
           primaryBtnText: "#160d11",
           primaryBtnShadow: "0 10px 24px rgba(0, 0, 0, 0.45)",
           primaryBtnHoverShadow: "0 14px 30px rgba(229, 195, 166, 0.22)",
-          cardBg: "rgba(22, 15, 19, 0.78)",
-          cardBorder: "rgba(245, 226, 208, 0.11)",
+          cardBg: "transparent",
+          cardBorder: "rgba(245, 226, 208, 0.12)",
           accentColor: "#e8c5a8",
           accentHoverBg: "rgba(232, 197, 168, 0.14)",
           accentHoverText: "#faf5f0",
@@ -862,8 +852,8 @@
           primaryBtnText: "#071210",
           primaryBtnShadow: "0 10px 24px rgba(0, 0, 0, 0.44)",
           primaryBtnHoverShadow: "0 14px 30px rgba(152, 204, 185, 0.2)",
-          cardBg: "rgba(13, 22, 20, 0.78)",
-          cardBorder: "rgba(205, 232, 222, 0.1)",
+          cardBg: "transparent",
+          cardBorder: "rgba(205, 232, 222, 0.12)",
           accentColor: "#a4d5c4",
           accentHoverBg: "rgba(164, 213, 196, 0.14)",
           accentHoverText: "#f1f5f9",
@@ -884,8 +874,8 @@
           primaryBtnText: "#0b0f19",
           primaryBtnShadow: "0 10px 24px rgba(0, 0, 0, 0.44)",
           primaryBtnHoverShadow: "0 14px 30px rgba(203, 213, 225, 0.2)",
-          cardBg: "rgba(16, 21, 34, 0.78)",
-          cardBorder: "rgba(226, 232, 240, 0.1)",
+          cardBg: "transparent",
+          cardBorder: "rgba(226, 232, 240, 0.12)",
           accentColor: "#cbd5e1",
           accentHoverBg: "rgba(203, 213, 225, 0.14)",
           accentHoverText: "#f8fafc",
