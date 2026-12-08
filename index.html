@@ -357,7 +357,7 @@
         display: flex;
         flex-direction: column;
         gap: 12px;
-        max-height: 460px;
+        max-height: 520px;
         overflow-y: auto;
         padding-right: 2px;
       }
@@ -764,6 +764,7 @@
         justify-content: space-between;
         align-items: center;
         gap: 10px;
+        flex-wrap: wrap;
       }
 
       .pick-header-left {
@@ -820,7 +821,87 @@
         animation: none;
       }
 
-      /* 5게임 추첨 팝업박스 */
+      .rounds-list {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        max-height: 360px;
+        overflow-y: auto;
+        padding-right: 2px;
+      }
+
+      .round-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 9px 12px;
+        border-radius: 14px;
+        background: rgba(8, 11, 18, 0.45);
+        border: 1px solid rgba(226, 232, 240, 0.08);
+        flex-wrap: wrap;
+      }
+
+      .round-meta {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        min-width: 124px;
+      }
+
+      .round-no {
+        font-size: 0.84rem;
+        font-weight: 800;
+        color: var(--accent-color);
+      }
+
+      .round-date {
+        font-size: 0.72rem;
+        color: #94a3b8;
+      }
+
+      .round-balls-wrap {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+
+      .round-balls {
+        --ball-size: 32px;
+        --ball-font: 0.8rem;
+        --ball-gap: 4px;
+        min-height: var(--ball-size);
+      }
+
+      .round-balls > div.ball {
+        opacity: 1;
+        animation: none;
+        cursor: default;
+      }
+
+      .round-balls > div.ball:hover {
+        transform: none;
+      }
+
+      .bonus-sep {
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #94a3b8;
+        padding: 0 2px;
+      }
+
+      .rounds-status {
+        width: 100%;
+        margin: 0;
+        padding: 14px 10px;
+        text-align: center;
+        font-size: 0.82rem;
+        color: #94a3b8;
+        line-height: 1.5;
+      }
+
       .modal-backdrop {
         position: fixed;
         inset: 0;
@@ -1081,6 +1162,23 @@
           --ball-gap: 4px;
         }
 
+        .round-row {
+          justify-content: center;
+          text-align: center;
+        }
+
+        .round-meta {
+          justify-content: center;
+          min-width: 0;
+          width: 100%;
+        }
+
+        .round-balls {
+          --ball-size: clamp(29px, calc((100vw - 110px) / 7), 34px);
+          --ball-font: 0.76rem;
+          --ball-gap: 3px;
+        }
+
         .modal-game-row {
           flex-direction: column;
           align-items: center;
@@ -1162,11 +1260,25 @@
             </div>
             <div id="geonyulBallsRow" class="balls-row pick-balls"></div>
           </section>
+
+          <section class="pick-card" aria-label="지난 10회차 당첨 번호">
+            <div class="pick-card-header">
+              <div class="pick-header-left">
+                <span class="pick-badge">🏆 지난 10회차 당첨 번호</span>
+                <span id="roundsSyncMeta" class="pick-date-tag">데이터 불러오는 중...</span>
+              </div>
+              <button type="button" id="reloadJsonBtn" class="mini-copy-btn">
+                다시 읽기
+              </button>
+            </div>
+            <div id="roundsList" class="rounds-list">
+              <p class="rounds-status">당첨 번호를 불러오는 중입니다...</p>
+            </div>
+          </section>
         </div>
       </div>
     </div>
 
-    <!-- 5게임 추첨 결과 팝업박스 -->
     <div
       id="fiveGameModal"
       class="modal-backdrop"
@@ -1207,6 +1319,7 @@
     <script>
       const HISTORY_STORAGE_KEY = "lotto_daily_history_v1";
       const DAILY_PICK_STORAGE_KEY = "lotto_geonyul_daily_pick_v1";
+      const LOTTO_JSON_URL = "./lotto-history.json";
 
       const DAILY_MESSAGES = [
         "작은 흐름이 큰 전환점이 되는 하루, 담백하게 한 수 골라보세요.",
@@ -1322,6 +1435,9 @@
       const currentBallsRow = document.querySelector("#currentBallsRow");
       const geonyulBallsRow = document.querySelector("#geonyulBallsRow");
       const geonyulPickDateEl = document.querySelector("#geonyulPickDate");
+      const roundsListEl = document.querySelector("#roundsList");
+      const roundsSyncMetaEl = document.querySelector("#roundsSyncMeta");
+      const reloadJsonBtn = document.querySelector("#reloadJsonBtn");
       const historyListEl = document.querySelector("#historyList");
       const clearHistoryBtn = document.querySelector("#clearHistoryBtn");
       const copyPickBtn = document.querySelector("#copyPickBtn");
@@ -1512,6 +1628,46 @@
         geonyulBallsRow.innerHTML = createBallsHtml(geonyulDailyPick.numbers, false);
       }
 
+      function renderRounds(rounds) {
+        if (!Array.isArray(rounds) || rounds.length === 0) {
+          roundsListEl.innerHTML =
+            '<p class="rounds-status">lotto-history.json 파일이 아직 생성되지 않았습니다.<br />GitHub Actions 워크플로우를 실행하면 자동으로 채워집니다.</p>';
+          return;
+        }
+
+        roundsListEl.innerHTML = rounds
+          .slice(0, 10)
+          .map((r) => {
+            const bonusClass = getBallColorClass(r.bonus);
+            return `<div class="round-row"><div class="round-meta"><span class="round-no">${r.drwNo}회</span><span class="round-date">${r.date || ""}</span></div><div class="round-balls-wrap"><div class="balls-row round-balls">${createBallsHtml(r.numbers, false)}</div><span class="bonus-sep">+</span><div class="balls-row round-balls"><div class="ball ${bonusClass}">${r.bonus}</div></div></div></div>`;
+          })
+          .join("");
+      }
+
+      async function loadLottoHistoryJson() {
+        reloadJsonBtn.disabled = true;
+        roundsSyncMetaEl.textContent = "불러오는 중...";
+        try {
+          const res = await fetch(`${LOTTO_JSON_URL}?t=${Date.now()}`, {
+            cache: "no-store",
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const rounds = Array.isArray(data?.rounds) ? data.rounds : [];
+          renderRounds(rounds);
+          if (rounds.length > 0) {
+            roundsSyncMetaEl.textContent = `${rounds[0].drwNo}회차 자동 갱신`;
+          } else {
+            roundsSyncMetaEl.textContent = "대기 중";
+          }
+        } catch {
+          renderRounds([]);
+          roundsSyncMetaEl.textContent = "파일 대기 중";
+        } finally {
+          reloadJsonBtn.disabled = false;
+        }
+      }
+
       function loadHistory() {
         try {
           const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
@@ -1659,6 +1815,10 @@
         }
       });
 
+      reloadJsonBtn.addEventListener("click", () => {
+        loadLottoHistoryJson();
+      });
+
       historyListEl.addEventListener("click", async (event) => {
         const copyBtn = event.target.closest(".history-copy-btn");
         if (!copyBtn) return;
@@ -1685,6 +1845,7 @@
       setDailyMessage();
       renderGeonyulPick();
       renderHistory();
+      loadLottoHistoryJson();
     </script>
   </body>
 </html>
