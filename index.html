@@ -738,6 +738,13 @@
         gap: 10px;
       }
 
+      .pick-header-left {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
       .pick-badge {
         display: inline-flex;
         align-items: center;
@@ -749,6 +756,12 @@
         color: var(--accent-color);
         font-size: 0.8rem;
         font-weight: 700;
+      }
+
+      .pick-date-tag {
+        font-size: 0.74rem;
+        font-weight: 600;
+        color: #94a3b8;
       }
 
       .mini-copy-btn {
@@ -950,7 +963,10 @@
 
           <section class="pick-card" aria-label="건율의 추천 번호">
             <div class="pick-card-header">
-              <span class="pick-badge">✨ 건율의 추천 번호</span>
+              <div class="pick-header-left">
+                <span class="pick-badge">✨ 건율의 추천 번호</span>
+                <span id="geonyulPickDate" class="pick-date-tag"></span>
+              </div>
               <button type="button" id="copyPickBtn" class="mini-copy-btn">
                 복사
               </button>
@@ -965,8 +981,8 @@
     <footer class="copyright-footer">© 건율</footer>
 
     <script>
-      const STORAGE_KEY = "lotto_daily_history_v1";
-      const GEONYUL_PICK = [7, 14, 23, 29, 36, 44];
+      const HISTORY_STORAGE_KEY = "lotto_daily_history_v1";
+      const DAILY_PICK_STORAGE_KEY = "lotto_geonyul_daily_pick_v1";
 
       const DAILY_MESSAGES = [
         "작은 흐름이 큰 전환점이 되는 하루, 담백하게 한 수 골라보세요.",
@@ -1072,12 +1088,14 @@
       let currentThemeName = null;
       let currentNumbers = null;
       let historyRecords = loadHistory();
+      let geonyulDailyPick = getOrCreateDailyGeonyulPick();
       let toastTimer = null;
 
       const drawBtn = document.querySelector("#drawBtn");
       const copyCurrentBtn = document.querySelector("#copyCurrentBtn");
       const currentBallsRow = document.querySelector("#currentBallsRow");
       const geonyulBallsRow = document.querySelector("#geonyulBallsRow");
+      const geonyulPickDateEl = document.querySelector("#geonyulPickDate");
       const historyListEl = document.querySelector("#historyList");
       const clearHistoryBtn = document.querySelector("#clearHistoryBtn");
       const copyPickBtn = document.querySelector("#copyPickBtn");
@@ -1141,6 +1159,19 @@
         root.setProperty("--star-tint", theme.starTint);
       }
 
+      function getDateKey(date = new Date()) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, "0");
+        const d = String(date.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+
+      function getTimeLabel(date = new Date()) {
+        const hh = String(date.getHours()).padStart(2, "0");
+        const mm = String(date.getMinutes()).padStart(2, "0");
+        return `${hh}:${mm}`;
+      }
+
       function setDailyMessage() {
         const now = new Date();
         const daySeed =
@@ -1185,6 +1216,31 @@
         return picked.sort((a, b) => a - b);
       }
 
+      function getOrCreateDailyGeonyulPick() {
+        const today = getDateKey();
+        try {
+          const raw = localStorage.getItem(DAILY_PICK_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (
+              parsed &&
+              parsed.date === today &&
+              Array.isArray(parsed.numbers) &&
+              parsed.numbers.length === 6 &&
+              parsed.numbers.every((n) => Number.isInteger(n) && n >= 1 && n <= 45)
+            ) {
+              return { date: today, numbers: parsed.numbers };
+            }
+          }
+        } catch {}
+
+        const fresh = { date: today, numbers: pickSixNumbers() };
+        try {
+          localStorage.setItem(DAILY_PICK_STORAGE_KEY, JSON.stringify(fresh));
+        } catch {}
+        return fresh;
+      }
+
       function getBallColorClass(num) {
         if (num <= 10) return "ball-1-10";
         if (num <= 20) return "ball-11-20";
@@ -1219,25 +1275,13 @@
       }
 
       function renderGeonyulPick() {
-        geonyulBallsRow.innerHTML = createBallsHtml(GEONYUL_PICK, false);
-      }
-
-      function getDateKey(date = new Date()) {
-        const y = date.getFullYear();
-        const m = String(date.getMonth() + 1).padStart(2, "0");
-        const d = String(date.getDate()).padStart(2, "0");
-        return `${y}-${m}-${d}`;
-      }
-
-      function getTimeLabel(date = new Date()) {
-        const hh = String(date.getHours()).padStart(2, "0");
-        const mm = String(date.getMinutes()).padStart(2, "0");
-        return `${hh}:${mm}`;
+        geonyulPickDateEl.textContent = `${geonyulDailyPick.date} 기준`;
+        geonyulBallsRow.innerHTML = createBallsHtml(geonyulDailyPick.numbers, false);
       }
 
       function loadHistory() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
+          const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
           if (!raw) return [];
           const parsed = JSON.parse(raw);
           return Array.isArray(parsed) ? parsed : [];
@@ -1248,7 +1292,7 @@
 
       function saveHistory() {
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(historyRecords));
+          localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(historyRecords));
         } catch {}
       }
 
@@ -1318,7 +1362,9 @@
 
       copyPickBtn.addEventListener("click", async () => {
         try {
-          await copyTextToClipboard(`건율의 추천 번호: ${GEONYUL_PICK.join(", ")}`);
+          await copyTextToClipboard(
+            `건율의 추천 번호 (${geonyulDailyPick.date}): ${geonyulDailyPick.numbers.join(", ")}`
+          );
           showToast("건율의 추천 번호가 복사되었습니다.");
         } catch {
           showToast("복사에 실패했습니다.");
