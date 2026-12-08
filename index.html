@@ -511,9 +511,12 @@
       }
 
       .ball-empty {
-        background: transparent;
-        border-color: rgba(226, 232, 240, 0.16) !important;
-        box-shadow: none;
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        opacity: 1 !important;
+        animation: none !important;
+        pointer-events: none;
       }
 
       .ball-1-10 {
@@ -1032,8 +1035,7 @@
 
         if (!isDrawn) {
           for (let i = 0; i < 6; i++) {
-            const delay = (baseDelay + i * 0.04).toFixed(2);
-            rowHtml += `<div class="ball ball-empty" style="animation-delay: ${delay}s;"></div>`;
+            rowHtml += `<div class="ball ball-empty"></div>`;
           }
         } else {
           for (let i = 0; i < gameObj.numbers.length; i++) {
