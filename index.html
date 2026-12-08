@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>6/45 로또 5게임 추첨기</title>
+    <title>6/45 오늘의 행운 번호</title>
     <style>
       :root {
         --body-bg: radial-gradient(
@@ -33,9 +33,8 @@
         --primary-btn-text: #0b0e14;
         --primary-btn-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
         --primary-btn-hover-shadow: 0 14px 30px rgba(212, 175, 55, 0.24);
-        --card-bg: transparent;
-        --card-border: rgba(226, 232, 240, 0.12);
-        --card-shadow: none;
+        --panel-bg: rgba(15, 20, 30, 0.68);
+        --panel-border: rgba(226, 232, 240, 0.12);
         --accent-color: #e5c97b;
         --accent-hover-bg: rgba(229, 201, 123, 0.14);
         --accent-hover-text: #f8fafc;
@@ -47,10 +46,9 @@
         --footer-border: rgba(226, 232, 240, 0.1);
         --star-tint: #f8fafc;
 
-        --ball-size: 54px;
-        --ball-font: 1.38rem;
+        --ball-size: 52px;
+        --ball-font: 1.32rem;
         --ball-gap: 8px;
-        --card-padding: 18px 22px;
       }
 
       * {
@@ -164,6 +162,21 @@
         }
       }
 
+      @keyframes popIn {
+        0% {
+          opacity: 0;
+          transform: translateY(16px) scale(0.68) rotate(-8deg);
+        }
+        68% {
+          opacity: 1;
+          transform: translateY(-4px) scale(1.04) rotate(1.5deg);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0) scale(1) rotate(0deg);
+        }
+      }
+
       body {
         position: relative;
         background: var(--body-bg);
@@ -176,7 +189,7 @@
         display: flex;
         flex-direction: column;
         align-items: center;
-        padding: 54px 16px 92px;
+        padding: 46px 16px 96px;
         animation: bgDrift 24s ease-in-out infinite;
         transition: background 0.5s ease;
         overflow-x: hidden;
@@ -239,12 +252,18 @@
         animation-duration: 12s;
       }
 
-      h1,
-      .top-actions,
-      .games-list,
+      .page-shell,
       .copyright-footer {
         position: relative;
         z-index: 1;
+      }
+
+      .page-shell {
+        width: 100%;
+        max-width: 1040px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
       }
 
       h1 {
@@ -253,15 +272,196 @@
         -webkit-background-clip: text;
         background-clip: text;
         color: transparent;
-        font-size: clamp(1.52rem, 5vw, 2.25rem);
+        font-size: clamp(1.52rem, 4.8vw, 2.2rem);
         font-weight: 800;
         letter-spacing: -0.02em;
         line-height: 1.34;
-        margin: 0 0 26px;
+        margin: 0 0 12px;
         text-align: center;
         filter: drop-shadow(0 6px 18px var(--title-shadow));
         animation: titleGlide 10s ease-in-out infinite;
         transition: filter 0.35s ease;
+      }
+
+      .daily-message {
+        margin: 0 0 28px;
+        padding: 8px 18px;
+        border-radius: 999px;
+        background: rgba(15, 20, 30, 0.58);
+        border: 1px solid var(--chip-border);
+        color: var(--chip-color);
+        font-size: clamp(0.84rem, 2.8vw, 0.94rem);
+        font-weight: 500;
+        letter-spacing: -0.01em;
+        text-align: center;
+      }
+
+      .workspace-layout {
+        width: 100%;
+        display: grid;
+        grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+        gap: 20px;
+        align-items: start;
+      }
+
+      .history-panel {
+        background: var(--panel-bg);
+        border: 1px solid var(--panel-border);
+        border-radius: 22px;
+        padding: 18px;
+        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.38);
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .history-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .history-title {
+        margin: 0;
+        font-size: 0.94rem;
+        font-weight: 700;
+        color: #f8fafc;
+        letter-spacing: -0.01em;
+      }
+
+      .clear-history-btn {
+        padding: 5px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--chip-border);
+        background: transparent;
+        color: #94a3b8;
+        font-size: 0.74rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+      }
+
+      .clear-history-btn:hover:not(:disabled) {
+        color: #f8fafc;
+        background: rgba(255, 255, 255, 0.06);
+        border-color: rgba(248, 250, 252, 0.22);
+      }
+
+      .clear-history-btn:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+      }
+
+      .history-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        max-height: 460px;
+        overflow-y: auto;
+        padding-right: 2px;
+      }
+
+      .history-date-group {
+        border: 1px solid rgba(226, 232, 240, 0.08);
+        border-radius: 16px;
+        padding: 12px;
+        background: rgba(8, 11, 18, 0.45);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .history-date-label {
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--accent-color);
+        letter-spacing: 0.01em;
+      }
+
+      .history-items {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .history-entry {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 7px 10px;
+        border-radius: 11px;
+        background: rgba(255, 255, 255, 0.025);
+        border: 1px solid rgba(226, 232, 240, 0.06);
+      }
+
+      .history-entry-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+      }
+
+      .history-numbers-text {
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: #f1f5f9;
+        letter-spacing: 0.01em;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .history-time-text {
+        font-size: 0.7rem;
+        color: #94a3b8;
+      }
+
+      .history-copy-btn {
+        flex-shrink: 0;
+        padding: 4px 9px;
+        border-radius: 999px;
+        border: 1px solid var(--chip-border);
+        background: transparent;
+        color: var(--chip-color);
+        font-size: 0.72rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s ease, color 0.2s ease;
+      }
+
+      .history-copy-btn:hover {
+        background: var(--accent-hover-bg);
+        color: var(--accent-hover-text);
+      }
+
+      .history-empty {
+        margin: 0;
+        padding: 24px 12px;
+        text-align: center;
+        font-size: 0.82rem;
+        color: #94a3b8;
+        line-height: 1.5;
+      }
+
+      .main-column {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        min-width: 0;
+      }
+
+      .draw-card {
+        background: var(--panel-bg);
+        border: 1px solid var(--panel-border);
+        border-radius: 24px;
+        padding: 28px 22px;
+        box-shadow: 0 16px 36px rgba(0, 0, 0, 0.44);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 22px;
       }
 
       .top-actions {
@@ -270,7 +470,6 @@
         justify-content: center;
         align-items: center;
         gap: 10px;
-        margin-bottom: 34px;
       }
 
       .draw-btn {
@@ -328,17 +527,15 @@
         animation: btnPressSnap 0.28s cubic-bezier(0.22, 1, 0.36, 1);
       }
 
-      .copy-all-btn {
-        padding: 8px 14px;
+      .copy-btn {
+        padding: 10px 16px;
         border: 1px solid var(--chip-border);
         border-radius: 999px;
         background: rgba(16, 20, 29, 0.72);
         color: var(--accent-color);
-        font-size: 0.78rem;
+        font-size: 0.82rem;
         font-weight: 600;
-        letter-spacing: -0.01em;
         cursor: pointer;
-        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
         transition:
           background 0.2s ease,
           color 0.2s ease,
@@ -347,59 +544,16 @@
           opacity 0.2s ease;
       }
 
-      .copy-all-btn:hover:not(:disabled) {
+      .copy-btn:hover:not(:disabled) {
         background: var(--accent-hover-bg);
         color: var(--accent-hover-text);
         border-color: rgba(248, 250, 252, 0.22);
         transform: translateY(-1px);
       }
 
-      .copy-all-btn:active:not(:disabled) {
-        transform: scale(0.97);
-      }
-
-      .copy-all-btn:disabled,
-      .copy-game-btn:disabled {
+      .copy-btn:disabled {
         opacity: 0.38;
         cursor: not-allowed;
-        transform: none;
-      }
-
-      @keyframes popIn {
-        0% {
-          opacity: 0;
-          transform: translateY(18px) scale(0.65) rotate(-8deg);
-        }
-        68% {
-          opacity: 1;
-          transform: translateY(-4px) scale(1.04) rotate(1.5deg);
-        }
-        100% {
-          opacity: 1;
-          transform: translateY(0) scale(1) rotate(0deg);
-        }
-      }
-
-      .games-list {
-        display: flex;
-        flex-direction: column;
-        gap: 16px;
-        width: 100%;
-        max-width: 860px;
-      }
-
-      .lotto-wrap {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        align-items: center;
-        gap: 12px;
-        padding: var(--card-padding);
-        border-radius: 20px;
-        background: var(--card-bg);
-        border: 1px solid var(--card-border);
-        box-shadow: var(--card-shadow);
-        transition: border-color 0.35s ease, background 0.35s ease;
       }
 
       .balls-row {
@@ -408,66 +562,11 @@
         justify-content: center;
         align-items: center;
         gap: var(--ball-gap);
+        min-height: var(--ball-size);
       }
 
       .balls-row.is-empty {
         display: none;
-      }
-
-      .game-label {
-        font-weight: 700;
-        font-size: 0.88rem;
-        letter-spacing: 0.01em;
-        color: var(--chip-color);
-        background: var(--chip-bg);
-        border: 1px solid var(--chip-border);
-        padding: 6px 13px;
-        border-radius: 999px;
-        white-space: nowrap;
-      }
-
-      .row-actions {
-        display: flex;
-        flex-wrap: nowrap;
-        justify-content: center;
-        align-items: center;
-        gap: 8px;
-      }
-
-      .redraw-btn,
-      .copy-game-btn {
-        padding: 7px 14px;
-        border: 1px solid var(--chip-border);
-        border-radius: 999px;
-        background: transparent;
-        color: var(--accent-color);
-        font-size: 0.82rem;
-        font-weight: 600;
-        cursor: pointer;
-        white-space: nowrap;
-        transition:
-          background 0.2s ease,
-          color 0.2s ease,
-          border-color 0.2s ease,
-          transform 0.18s ease,
-          opacity 0.2s ease;
-      }
-
-      .copy-game-btn {
-        color: var(--chip-color);
-      }
-
-      .redraw-btn:hover:not(:disabled),
-      .copy-game-btn:hover:not(:disabled) {
-        background: var(--accent-hover-bg);
-        color: var(--accent-hover-text);
-        border-color: rgba(248, 250, 252, 0.2);
-        transform: translateY(-1px);
-      }
-
-      .redraw-btn:active:not(:disabled),
-      .copy-game-btn:active:not(:disabled) {
-        transform: scale(0.97);
       }
 
       .balls-row > div.ball {
@@ -484,7 +583,7 @@
         font-size: var(--ball-font);
         font-weight: 800;
         color: #0f172a;
-        cursor: default;
+        cursor: pointer;
         opacity: 0;
         animation: popIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         transition:
@@ -493,10 +592,6 @@
           width 0.2s ease,
           height 0.2s ease,
           font-size 0.2s ease;
-      }
-
-      .balls-row > div.ball.revealed {
-        cursor: pointer;
       }
 
       .ball-1-10 {
@@ -581,7 +676,7 @@
         z-index: 1;
       }
 
-      .balls-row > div.ball.revealed::after {
+      .balls-row > div.ball::after {
         content: "";
         position: absolute;
         top: -35%;
@@ -600,27 +695,88 @@
         z-index: 2;
       }
 
-      .balls-row > div.ball.revealed:nth-child(2)::after {
+      .balls-row > div.ball:nth-child(2)::after {
         animation-delay: 0.35s;
       }
-      .balls-row > div.ball.revealed:nth-child(3)::after {
+      .balls-row > div.ball:nth-child(3)::after {
         animation-delay: 0.7s;
       }
-      .balls-row > div.ball.revealed:nth-child(4)::after {
+      .balls-row > div.ball:nth-child(4)::after {
         animation-delay: 1.05s;
       }
-      .balls-row > div.ball.revealed:nth-child(5)::after {
+      .balls-row > div.ball:nth-child(5)::after {
         animation-delay: 1.4s;
       }
-      .balls-row > div.ball.revealed:nth-child(6)::after {
+      .balls-row > div.ball:nth-child(6)::after {
         animation-delay: 1.75s;
       }
 
-      .balls-row > div.ball.revealed:hover {
+      .balls-row > div.ball:hover {
         transform: translateY(-5px) scale(1.06);
         box-shadow:
           0 14px 24px rgba(0, 0, 0, 0.42),
           0 0 12px rgba(255, 255, 255, 0.14);
+      }
+
+      .pick-card {
+        background: var(--panel-bg);
+        border: 1px solid var(--panel-border);
+        border-radius: 22px;
+        padding: 20px 22px;
+        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.38);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .pick-card-header {
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .pick-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 12px;
+        border-radius: 999px;
+        background: var(--chip-bg);
+        border: 1px solid var(--chip-border);
+        color: var(--accent-color);
+        font-size: 0.8rem;
+        font-weight: 700;
+      }
+
+      .mini-copy-btn {
+        padding: 6px 12px;
+        border-radius: 999px;
+        border: 1px solid var(--chip-border);
+        background: transparent;
+        color: var(--chip-color);
+        font-size: 0.78rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s ease, color 0.2s ease;
+      }
+
+      .mini-copy-btn:hover {
+        background: var(--accent-hover-bg);
+        color: var(--accent-hover-text);
+      }
+
+      .pick-balls {
+        --ball-size: 44px;
+        --ball-font: 1.08rem;
+        --ball-gap: 7px;
+      }
+
+      .pick-balls > div.ball {
+        opacity: 1;
+        animation: none;
       }
 
       .toast {
@@ -677,16 +833,29 @@
         }
       }
 
+      @media (max-width: 820px) {
+        .workspace-layout {
+          grid-template-columns: 1fr;
+        }
+
+        .main-column {
+          order: 1;
+        }
+
+        .history-panel {
+          order: 2;
+        }
+      }
+
       @media (max-width: 640px) {
         :root {
-          --ball-size: clamp(36px, calc((100vw - 88px) / 6), 46px);
-          --ball-font: clamp(0.95rem, 3.8vw, 1.15rem);
+          --ball-size: clamp(38px, calc((100vw - 84px) / 6), 46px);
+          --ball-font: clamp(0.96rem, 3.8vw, 1.15rem);
           --ball-gap: clamp(4px, 1.4vw, 7px);
-          --card-padding: 14px 12px;
         }
 
         body {
-          padding: 32px 10px 84px;
+          padding: 32px 12px 86px;
           background-attachment: scroll;
           background-size: 100% 100%;
           animation: none;
@@ -697,42 +866,33 @@
         }
 
         h1 {
-          margin-bottom: 18px;
+          margin-bottom: 10px;
         }
 
-        .top-actions {
-          gap: 8px;
-          margin-bottom: 24px;
+        .daily-message {
+          margin-bottom: 20px;
+          padding: 7px 14px;
+        }
+
+        .draw-card {
+          padding: 22px 14px;
+          border-radius: 20px;
+          gap: 18px;
         }
 
         .draw-btn {
-          padding: 11px 22px;
+          padding: 11px 24px;
         }
 
-        .copy-all-btn {
-          padding: 6px 12px;
-          font-size: 0.72rem;
-        }
-
-        .games-list {
-          gap: 12px;
-        }
-
-        .lotto-wrap {
-          flex-direction: column;
-          gap: 10px;
-          border-radius: 18px;
-        }
-
-        .game-label {
-          font-size: 0.8rem;
-          padding: 4px 11px;
-        }
-
-        .redraw-btn,
-        .copy-game-btn {
-          padding: 6px 12px;
+        .copy-btn {
+          padding: 9px 14px;
           font-size: 0.78rem;
+        }
+
+        .pick-balls {
+          --ball-size: clamp(34px, calc((100vw - 92px) / 6), 42px);
+          --ball-font: clamp(0.88rem, 3.5vw, 1.02rem);
+          --ball-gap: 4px;
         }
       }
 
@@ -741,11 +901,6 @@
           --ball-size: 34px;
           --ball-font: 0.88rem;
           --ball-gap: 3px;
-          --card-padding: 12px 8px;
-        }
-
-        body {
-          padding: 24px 8px 80px;
         }
 
         .copyright-footer {
@@ -765,20 +920,64 @@
       <div class="shooting-star shooting-star--delayed"></div>
     </div>
 
-    <h1>행운의 로또 번호 추첨기 <br />🍀오늘의 행운 번호🍀</h1>
-    <div class="top-actions">
-      <button type="button" id="drawBtn" class="draw-btn">
-        5게임 한번에 뽑기
-      </button>
-      <button type="button" id="copyAllBtn" class="copy-all-btn" disabled>
-        5게임 전체 복사
-      </button>
+    <div class="page-shell">
+      <h1>6/45 오늘의 행운 번호</h1>
+      <p id="dailyMessage" class="daily-message"></p>
+
+      <div class="workspace-layout">
+        <aside class="history-panel" aria-label="날짜별 번호 기록">
+          <div class="history-header">
+            <h2 class="history-title">날짜별 저장 번호</h2>
+            <button type="button" id="clearHistoryBtn" class="clear-history-btn" disabled>
+              기록 비우기
+            </button>
+          </div>
+          <div id="historyList" class="history-list"></div>
+        </aside>
+
+        <div class="main-column">
+          <section class="draw-card" aria-label="번호 뽑기">
+            <div class="top-actions">
+              <button type="button" id="drawBtn" class="draw-btn">
+                행운 번호 뽑기
+              </button>
+              <button type="button" id="copyCurrentBtn" class="copy-btn" disabled>
+                번호 복사
+              </button>
+            </div>
+            <div id="currentBallsRow" class="balls-row is-empty"></div>
+          </section>
+
+          <section class="pick-card" aria-label="건율의 추천 번호">
+            <div class="pick-card-header">
+              <span class="pick-badge">✨ 건율의 추천 번호</span>
+              <button type="button" id="copyPickBtn" class="mini-copy-btn">
+                복사
+              </button>
+            </div>
+            <div id="geonyulBallsRow" class="balls-row pick-balls"></div>
+          </section>
+        </div>
+      </div>
     </div>
-    <div id="lottoContainer" class="games-list"></div>
+
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
     <footer class="copyright-footer">© 건율</footer>
 
     <script>
+      const STORAGE_KEY = "lotto_daily_history_v1";
+      const GEONYUL_PICK = [7, 14, 23, 29, 36, 44];
+
+      const DAILY_MESSAGES = [
+        "작은 흐름이 큰 전환점이 되는 하루, 담백하게 한 수 골라보세요.",
+        "차분한 직감이 빛나는 날입니다. 오늘의 번호가 기분 좋은 설렘이 되길 바랍니다.",
+        "기회는 조용한 준비 끝에 찾아옵니다. 오늘의 행운이 함께하길 응원합니다.",
+        "복잡함을 내려놓고 가장 끌리는 조합을 만나보는 오늘입니다.",
+        "반짝이는 별빛처럼 예상치 못한 좋은 소식이 스쳐 지나가는 하루가 되길 바랍니다.",
+        "가벼운 마음으로 던진 한 줄의 숫자가 즐거운 이야기가 되기를.",
+        "오늘의 흐름은 맑고 선명합니다. 마음에 드는 번호를 기록해 두세요."
+      ];
+
       const COLOR_THEMES = [
         {
           name: "obsidian-champagne",
@@ -792,8 +991,8 @@
           primaryBtnText: "#0b0e14",
           primaryBtnShadow: "0 10px 24px rgba(0, 0, 0, 0.42)",
           primaryBtnHoverShadow: "0 14px 30px rgba(212, 175, 55, 0.22)",
-          cardBg: "transparent",
-          cardBorder: "rgba(226, 232, 240, 0.12)",
+          panelBg: "rgba(15, 20, 30, 0.68)",
+          panelBorder: "rgba(226, 232, 240, 0.12)",
           accentColor: "#e5c97b",
           accentHoverBg: "rgba(229, 201, 123, 0.14)",
           accentHoverText: "#f8fafc",
@@ -814,8 +1013,8 @@
           primaryBtnText: "#160d11",
           primaryBtnShadow: "0 10px 24px rgba(0, 0, 0, 0.45)",
           primaryBtnHoverShadow: "0 14px 30px rgba(229, 195, 166, 0.22)",
-          cardBg: "transparent",
-          cardBorder: "rgba(245, 226, 208, 0.12)",
+          panelBg: "rgba(22, 15, 19, 0.7)",
+          panelBorder: "rgba(245, 226, 208, 0.12)",
           accentColor: "#e8c5a8",
           accentHoverBg: "rgba(232, 197, 168, 0.14)",
           accentHoverText: "#faf5f0",
@@ -836,8 +1035,8 @@
           primaryBtnText: "#071210",
           primaryBtnShadow: "0 10px 24px rgba(0, 0, 0, 0.44)",
           primaryBtnHoverShadow: "0 14px 30px rgba(152, 204, 185, 0.2)",
-          cardBg: "transparent",
-          cardBorder: "rgba(205, 232, 222, 0.12)",
+          panelBg: "rgba(13, 22, 20, 0.7)",
+          panelBorder: "rgba(205, 232, 222, 0.12)",
           accentColor: "#a4d5c4",
           accentHoverBg: "rgba(164, 213, 196, 0.14)",
           accentHoverText: "#f1f5f9",
@@ -858,8 +1057,8 @@
           primaryBtnText: "#0b0f19",
           primaryBtnShadow: "0 10px 24px rgba(0, 0, 0, 0.44)",
           primaryBtnHoverShadow: "0 14px 30px rgba(203, 213, 225, 0.2)",
-          cardBg: "transparent",
-          cardBorder: "rgba(226, 232, 240, 0.12)",
+          panelBg: "rgba(16, 21, 34, 0.7)",
+          panelBorder: "rgba(226, 232, 240, 0.12)",
           accentColor: "#cbd5e1",
           accentHoverBg: "rgba(203, 213, 225, 0.14)",
           accentHoverText: "#f8fafc",
@@ -871,6 +1070,19 @@
       ];
 
       let currentThemeName = null;
+      let currentNumbers = null;
+      let historyRecords = loadHistory();
+      let toastTimer = null;
+
+      const drawBtn = document.querySelector("#drawBtn");
+      const copyCurrentBtn = document.querySelector("#copyCurrentBtn");
+      const currentBallsRow = document.querySelector("#currentBallsRow");
+      const geonyulBallsRow = document.querySelector("#geonyulBallsRow");
+      const historyListEl = document.querySelector("#historyList");
+      const clearHistoryBtn = document.querySelector("#clearHistoryBtn");
+      const copyPickBtn = document.querySelector("#copyPickBtn");
+      const dailyMessageEl = document.querySelector("#dailyMessage");
+      const toastEl = document.querySelector("#toast");
 
       function populateStarfield() {
         const farLayer = document.querySelector("#starLayerFar");
@@ -886,16 +1098,10 @@
           for (let i = 0; i < count; i++) {
             const dot = document.createElement("span");
             dot.className = "star-dot";
-            const size = (
-              minSize +
-              Math.random() * (maxSize - minSize)
-            ).toFixed(2);
+            const size = (minSize + Math.random() * (maxSize - minSize)).toFixed(2);
             const x = (Math.random() * 112).toFixed(2);
             const y = (Math.random() * 112).toFixed(2);
-            const alpha = (
-              minAlpha +
-              Math.random() * (maxAlpha - minAlpha)
-            ).toFixed(2);
+            const alpha = (minAlpha + Math.random() * (maxAlpha - minAlpha)).toFixed(2);
             dot.style.width = `${size}px`;
             dot.style.height = `${size}px`;
             dot.style.left = `${x}%`;
@@ -911,12 +1117,9 @@
       }
 
       function applyRandomTheme() {
-        const candidates = COLOR_THEMES.filter(
-          (t) => t.name !== currentThemeName,
-        );
+        const candidates = COLOR_THEMES.filter((t) => t.name !== currentThemeName);
         const pool = candidates.length > 0 ? candidates : COLOR_THEMES;
-        const idx = Math.floor(Math.random() * pool.length);
-        const theme = pool[idx];
+        const theme = pool[Math.floor(Math.random() * pool.length)];
         currentThemeName = theme.name;
 
         const root = document.documentElement.style;
@@ -927,8 +1130,8 @@
         root.setProperty("--primary-btn-text", theme.primaryBtnText);
         root.setProperty("--primary-btn-shadow", theme.primaryBtnShadow);
         root.setProperty("--primary-btn-hover-shadow", theme.primaryBtnHoverShadow);
-        root.setProperty("--card-bg", theme.cardBg);
-        root.setProperty("--card-border", theme.cardBorder);
+        root.setProperty("--panel-bg", theme.panelBg);
+        root.setProperty("--panel-border", theme.panelBorder);
         root.setProperty("--accent-color", theme.accentColor);
         root.setProperty("--accent-hover-bg", theme.accentHoverBg);
         root.setProperty("--accent-hover-text", theme.accentHoverText);
@@ -938,14 +1141,15 @@
         root.setProperty("--star-tint", theme.starTint);
       }
 
-      const GAME_COUNT = 5;
-      const lottoContainer = document.querySelector("#lottoContainer");
-      const drawBtn = document.querySelector("#drawBtn");
-      const copyAllBtn = document.querySelector("#copyAllBtn");
-      const toastEl = document.querySelector("#toast");
-
-      let currentGames = [];
-      let toastTimer = null;
+      function setDailyMessage() {
+        const now = new Date();
+        const daySeed =
+          now.getFullYear() * 10000 +
+          (now.getMonth() + 1) * 100 +
+          now.getDate();
+        dailyMessageEl.textContent =
+          DAILY_MESSAGES[daySeed % DAILY_MESSAGES.length];
+      }
 
       function showToast(message) {
         toastEl.textContent = message;
@@ -972,34 +1176,12 @@
         document.body.removeChild(textarea);
       }
 
-      function formatSingleGameText(numbers, gameIndex) {
-        return `${gameIndex + 1}게임: ${numbers.join(", ")}`;
-      }
-
-      function formatAllGamesText(games) {
-        return games
-          .filter((g) => Array.isArray(g.numbers) && g.numbers.length === 6)
-          .map((g, idx) => formatSingleGameText(g.numbers, idx))
-          .join("\n");
-      }
-
-      function updateCopyAllButtonState() {
-        const hasAnyDrawnGame = currentGames.some(
-          (g) => Array.isArray(g.numbers) && g.numbers.length === 6,
-        );
-        copyAllBtn.disabled = !hasAnyDrawnGame;
-      }
-
-      function pickMainNumbers() {
+      function pickSixNumbers() {
         const picked = [];
-
         while (picked.length < 6) {
           const num = Math.floor(Math.random() * 45) + 1;
-          if (!picked.includes(num)) {
-            picked.push(num);
-          }
+          if (!picked.includes(num)) picked.push(num);
         }
-
         return picked.sort((a, b) => a - b);
       }
 
@@ -1011,129 +1193,107 @@
         return "ball-41-45";
       }
 
-      function renderGameHtml(gameObj, gameIndex, useStaggerDelay = true) {
-        const isDrawn =
-          Array.isArray(gameObj.numbers) && gameObj.numbers.length === 6;
-        const baseDelay = useStaggerDelay ? gameIndex * 0.12 : 0;
-
-        let rowHtml = `<div class="lotto-wrap" data-game-index="${gameIndex}"><span class="game-label">${gameIndex + 1}게임</span>`;
-
-        if (!isDrawn) {
-          rowHtml += `<div class="balls-row is-empty"></div>`;
-        } else {
-          rowHtml += `<div class="balls-row">`;
-          for (let i = 0; i < gameObj.numbers.length; i++) {
-            const num = gameObj.numbers[i];
+      function createBallsHtml(numbers, animate = true) {
+        return numbers
+          .map((num, idx) => {
             const colorClass = getBallColorClass(num);
-            const delay = (baseDelay + i * 0.05).toFixed(2);
-            rowHtml += `<div class="ball revealed ${colorClass}" data-ball-num="${num}" style="animation-delay: ${delay}s;">${num}</div>`;
-          }
-          rowHtml += `</div>`;
-        }
-
-        const actionLabel = isDrawn
-          ? `${gameIndex + 1}게임 다시 뽑기`
-          : `${gameIndex + 1}게임 뽑기`;
-
-        rowHtml += `<div class="row-actions"><button type="button" class="redraw-btn" data-game-index="${gameIndex}">${actionLabel}</button><button type="button" class="copy-game-btn" data-game-index="${gameIndex}" ${isDrawn ? "" : "disabled"}>복사</button></div>`;
-        rowHtml += "</div>";
-
-        return rowHtml;
+            const delayStyle = animate
+              ? `style="animation-delay: ${(idx * 0.05).toFixed(2)}s;"`
+              : "";
+            return `<div class="ball ${colorClass}" data-ball-num="${num}" ${delayStyle}>${num}</div>`;
+          })
+          .join("");
       }
 
-      function replaceSingleGameRow(gameIndex) {
-        const targetRow = lottoContainer.querySelector(
-          `.lotto-wrap[data-game-index="${gameIndex}"]`,
-        );
-        if (!targetRow || !currentGames[gameIndex]) return;
-
-        const temp = document.createElement("div");
-        temp.innerHTML = renderGameHtml(
-          currentGames[gameIndex],
-          gameIndex,
-          false,
-        ).trim();
-        targetRow.replaceWith(temp.firstElementChild);
-        updateCopyAllButtonState();
-      }
-
-      function syncAllGameRows() {
-        let allHtml = "";
-        for (let g = 0; g < currentGames.length; g++) {
-          allHtml += renderGameHtml(currentGames[g], g, true);
-        }
-        lottoContainer.innerHTML = allHtml;
-        updateCopyAllButtonState();
-      }
-
-      function initHiddenGames() {
-        currentGames = Array.from({ length: GAME_COUNT }, () => ({
-          numbers: null,
-        }));
-        syncAllGameRows();
-      }
-
-      function redrawSingleGame(gameIndex) {
-        if (!currentGames[gameIndex]) return;
-
-        currentGames[gameIndex] = { numbers: pickMainNumbers() };
-        replaceSingleGameRow(gameIndex);
-      }
-
-      function renderAllGames() {
-        currentGames = Array.from({ length: GAME_COUNT }, () => ({
-          numbers: pickMainNumbers(),
-        }));
-        syncAllGameRows();
-      }
-
-      lottoContainer.addEventListener("click", async (event) => {
-        const redrawBtn = event.target.closest(".redraw-btn");
-        if (redrawBtn) {
-          applyRandomTheme();
-          const gameIndex = Number(redrawBtn.dataset.gameIndex);
-          redrawSingleGame(gameIndex);
+      function renderCurrentNumbers(numbers) {
+        if (!Array.isArray(numbers) || numbers.length !== 6) {
+          currentBallsRow.className = "balls-row is-empty";
+          currentBallsRow.innerHTML = "";
+          copyCurrentBtn.disabled = true;
           return;
         }
 
-        const copyGameBtn = event.target.closest(".copy-game-btn");
-        if (copyGameBtn && !copyGameBtn.disabled) {
-          applyRandomTheme();
-          const gameIndex = Number(copyGameBtn.dataset.gameIndex);
-          const numbers = currentGames[gameIndex]?.numbers;
-          if (!numbers) return;
+        currentBallsRow.className = "balls-row";
+        currentBallsRow.innerHTML = createBallsHtml(numbers, true);
+        copyCurrentBtn.disabled = false;
+      }
 
-          try {
-            await copyTextToClipboard(formatSingleGameText(numbers, gameIndex));
-            const originalLabel = copyGameBtn.textContent;
-            copyGameBtn.textContent = "복사됨!";
-            showToast(`${gameIndex + 1}게임 번호가 복사되었습니다.`);
-            setTimeout(() => {
-              copyGameBtn.textContent = originalLabel;
-            }, 1200);
-          } catch {
-            showToast("복사에 실패했습니다. 다시 시도해 주세요.");
-          }
-        }
-      });
+      function renderGeonyulPick() {
+        geonyulBallsRow.innerHTML = createBallsHtml(GEONYUL_PICK, false);
+      }
 
-      copyAllBtn.addEventListener("click", async () => {
-        applyRandomTheme();
-        const text = formatAllGamesText(currentGames);
-        if (!text) return;
+      function getDateKey(date = new Date()) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, "0");
+        const d = String(date.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
 
+      function getTimeLabel(date = new Date()) {
+        const hh = String(date.getHours()).padStart(2, "0");
+        const mm = String(date.getMinutes()).padStart(2, "0");
+        return `${hh}:${mm}`;
+      }
+
+      function loadHistory() {
         try {
-          await copyTextToClipboard(text);
-          const originalLabel = copyAllBtn.textContent;
-          copyAllBtn.textContent = "전체 복사됨!";
-          showToast("뽑힌 번호가 클립보드에 복사되었습니다.");
-          setTimeout(() => {
-            copyAllBtn.textContent = originalLabel;
-          }, 1400);
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
         } catch {
-          showToast("복사에 실패했습니다. 다시 시도해 주세요.");
+          return [];
         }
-      });
+      }
+
+      function saveHistory() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(historyRecords));
+        } catch {}
+      }
+
+      function addHistoryRecord(numbers) {
+        const now = new Date();
+        const record = {
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          date: getDateKey(now),
+          time: getTimeLabel(now),
+          numbers,
+        };
+        historyRecords = [record, ...historyRecords].slice(0, 60);
+        saveHistory();
+        renderHistory();
+      }
+
+      function renderHistory() {
+        clearHistoryBtn.disabled = historyRecords.length === 0;
+
+        if (historyRecords.length === 0) {
+          historyListEl.innerHTML =
+            '<p class="history-empty">아직 저장된 번호가 없습니다.<br />번호를 뽑으면 날짜별로 자동 저장됩니다.</p>';
+          return;
+        }
+
+        const grouped = new Map();
+        for (const item of historyRecords) {
+          if (!grouped.has(item.date)) {
+            grouped.set(item.date, []);
+          }
+          grouped.get(item.date).push(item);
+        }
+
+        let html = "";
+        for (const [dateStr, items] of grouped.entries()) {
+          html += `<div class="history-date-group"><div class="history-date-label">${dateStr}</div><div class="history-items">`;
+          for (const entry of items) {
+            const numText = entry.numbers.join(", ");
+            html += `<div class="history-entry"><div class="history-entry-meta"><span class="history-numbers-text">${numText}</span><span class="history-time-text">${entry.time}</span></div><button type="button" class="history-copy-btn" data-numbers="${numText}">복사</button></div>`;
+          }
+          html += `</div></div>`;
+        }
+
+        historyListEl.innerHTML = html;
+      }
 
       drawBtn.addEventListener("click", () => {
         drawBtn.classList.remove("is-bursting");
@@ -1141,12 +1301,56 @@
         drawBtn.classList.add("is-bursting");
 
         applyRandomTheme();
-        renderAllGames();
+        currentNumbers = pickSixNumbers();
+        renderCurrentNumbers(currentNumbers);
+        addHistoryRecord(currentNumbers);
+      });
+
+      copyCurrentBtn.addEventListener("click", async () => {
+        if (!currentNumbers) return;
+        try {
+          await copyTextToClipboard(currentNumbers.join(", "));
+          showToast("뽑힌 번호가 복사되었습니다.");
+        } catch {
+          showToast("복사에 실패했습니다.");
+        }
+      });
+
+      copyPickBtn.addEventListener("click", async () => {
+        try {
+          await copyTextToClipboard(`건율의 추천 번호: ${GEONYUL_PICK.join(", ")}`);
+          showToast("건율의 추천 번호가 복사되었습니다.");
+        } catch {
+          showToast("복사에 실패했습니다.");
+        }
+      });
+
+      historyListEl.addEventListener("click", async (event) => {
+        const copyBtn = event.target.closest(".history-copy-btn");
+        if (!copyBtn) return;
+        const text = copyBtn.dataset.numbers;
+        if (!text) return;
+
+        try {
+          await copyTextToClipboard(text);
+          showToast("저장된 번호가 복사되었습니다.");
+        } catch {
+          showToast("복사에 실패했습니다.");
+        }
+      });
+
+      clearHistoryBtn.addEventListener("click", () => {
+        historyRecords = [];
+        saveHistory();
+        renderHistory();
+        showToast("날짜별 기록이 비워졌습니다.");
       });
 
       populateStarfield();
       applyRandomTheme();
-      initHiddenGames();
+      setDailyMessage();
+      renderGeonyulPick();
+      renderHistory();
     </script>
   </body>
 </html>
