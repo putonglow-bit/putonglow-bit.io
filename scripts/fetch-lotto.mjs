@@ -27,9 +27,16 @@ function estimateLatestDrawNo() {
 }
 
 function normalizeRound(drwNo, date, rawNumbers, bonus) {
-  const numbers = rawNumbers.map(Number).filter((n) => Number.isInteger(n) && n >= 1 && n <= 45);
+  const numbers = rawNumbers
+    .map(Number)
+    .filter((n) => Number.isInteger(n) && n >= 1 && n <= 45);
   const bonusNum = Number(bonus);
-  if (numbers.length !== 6 || !Number.isInteger(bonusNum) || bonusNum < 1 || bonusNum > 45) {
+  if (
+    numbers.length !== 6 ||
+    !Number.isInteger(bonusNum) ||
+    bonusNum < 1 ||
+    bonusNum > 45
+  ) {
     return null;
   }
   return {
@@ -41,25 +48,34 @@ function normalizeRound(drwNo, date, rawNumbers, bonus) {
 }
 
 async function fetchText(url, extraHeaders = {}) {
-  const res = await fetch(url, {
-    headers: {
-      "User-Agent":
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-      Accept: "application/json, text/html, */*;q=0.8",
-      "Accept-Language": "ko-KR,ko;q=0.9,en-US;q=0.8",
-      Referer: "https://www.dhlottery.co.kr/",
-      ...extraHeaders,
-    },
-  });
-  if (!res.ok) {
-    throw new Error(`HTTP ${res.status} for ${url}`);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+  try {
+    const res = await fetch(url, {
+      signal: controller.signal,
+      headers: {
+        "User-Agent":
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+        Accept: "application/json, text/html, */*;q=0.8",
+        "Accept-Language": "ko-KR,ko;q=0.9,en-US;q=0.8",
+        Referer: "https://www.dhlottery.co.kr/",
+        ...extraHeaders,
+      },
+    });
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status} for ${url}`);
+    }
+    return await res.text();
+  } finally {
+    clearTimeout(timer);
   }
-  return await res.text();
 }
 
 async function fromOfficialApi(drwNo) {
   const url = `https://www.dhlottery.co.kr/common.do?method=getLottoNumber&drwNo=${drwNo}`;
-  const raw = await fetchText(url, { Accept: "application/json, text/javascript, */*;q=0.01" });
+  const raw = await fetchText(url, {
+    Accept: "application/json, text/javascript, */*;q=0.01",
+  });
   const trimmed = raw.trim();
   if (!trimmed.startsWith("{")) {
     throw new Error(`Non-JSON response from official API for round ${drwNo}`);
@@ -71,35 +87,37 @@ async function fromOfficialApi(drwNo) {
   return normalizeRound(
     data.drwNo,
     data.drwNoDate,
-    [data.drwtNo1, data.drwtNo2, data.drwtNo3, data.drwtNo4, data.drwtNo5, data.drwtNo6],
+    [
+      data.drwtNo1,
+      data.drwtNo2,
+      data.drwtNo3,
+      data.drwtNo4,
+      data.drwtNo5,
+      data.drwtNo6,
+    ],
     data.bnusNo
   );
 }
 
-async function fromLotteryPageHtml(drwNo) {
-  const url = `https://www.dhlottery.co.kr/gameResult.do?method=byWin&drwNo=${drwNo}`;
-  const html = await fetchText(url, { Accept: "text/html,application/xhtml+xml,*/*;q=0.8" });
-
-  const dateMatch = html.match(/추첨일\s*:\s*([0-9]{4}년\s*[0-9]{1,2}월\s*[0-9]{1,2}일|[0-9]{4}-[0-9]{2}-[0-9]{2})/);
-  const winBlockMatch = html.match(/당첨번호[\s\S]*?<\/div>/i);
-  const bonusMatch = html.match(/보너스번호[\s\S]*?<span[^>]*>(\d{1,2})<\/span>/i);
-
-  if (!winBlockMatch || !bonusMatch) {
+async function fromPublicLottoJson(drwNo) {
+  const url = `https://smok95.github.io/lotto/results/${drwNo}.json`;
+  const raw = await fetchText(url, { Accept: "application/json" });
+  const data = JSON.parse(raw);
+  if (!data || !Array.isArray(data.numbers)) {
     return null;
   }
-
-  const ballMatches = [...winBlockMatch[0].matchAll(/<span[^>]*class="[^"]*ball_645[^"]*"[^>]*>(\d{1,2})<\/span>/gi)];
-  const numbers = ballMatches.slice(0, 6).map((m) => Number(m[1]));
-  const bonus = Number(bonusMatch[1]);
-  const dateStr = dateMatch ? dateMatch[1].replace(/\s+/g, " ").trim() : "";
-
-  return normalizeRound(drwNo, dateStr, numbers, bonus);
+  return normalizeRound(
+    data.draw_no || drwNo,
+    data.date || "",
+    data.numbers,
+    data.bonus_no
+  );
 }
 
 async function fetchRoundWithFallback(drwNo) {
   const providers = [
+    () => fromPublicLottoJson(drwNo),
     () => fromOfficialApi(drwNo),
-    () => fromLotteryPageHtml(drwNo),
   ];
 
   for (const fn of providers) {
