@@ -47,7 +47,6 @@
         --footer-color: #e2e8f0;
         --footer-border: rgba(234, 179, 8, 0.25);
 
-        /* 반응형 제어 변수 */
         --ball-size: 54px;
         --ball-font: 1.42rem;
         --ball-gap: 8px;
@@ -100,6 +99,47 @@
         }
       }
 
+      @keyframes btnSheen {
+        0% {
+          transform: translateX(-160%) skewX(-24deg);
+        }
+        35% {
+          transform: translateX(260%) skewX(-24deg);
+        }
+        100% {
+          transform: translateX(260%) skewX(-24deg);
+        }
+      }
+
+      @keyframes btnFloatPulse {
+        0%,
+        100% {
+          transform: translateY(0) scale(1);
+          box-shadow:
+            0 10px 24px var(--primary-btn-shadow),
+            inset 0 1px 1px rgba(255, 255, 255, 0.45);
+        }
+        50% {
+          transform: translateY(-2px) scale(1.025);
+          box-shadow:
+            0 14px 32px var(--primary-btn-hover-shadow),
+            0 0 18px var(--primary-btn-shadow),
+            inset 0 1px 2px rgba(255, 255, 255, 0.65);
+        }
+      }
+
+      @keyframes btnClickBurst {
+        0% {
+          transform: scale(0.93);
+        }
+        55% {
+          transform: scale(1.06);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
       body {
         background: var(--body-bg);
         background-size: 165% 165%;
@@ -139,15 +179,18 @@
         flex-wrap: wrap;
         justify-content: center;
         align-items: center;
-        gap: 12px;
+        gap: 10px;
         margin-bottom: 34px;
       }
 
       .draw-btn {
+        position: relative;
+        overflow: hidden;
         padding: 13px 32px;
         border: 1px solid rgba(254, 240, 138, 0.55);
         border-radius: 999px;
         background: var(--primary-btn-gradient);
+        background-size: 180% 180%;
         color: var(--primary-btn-text);
         font-size: clamp(0.95rem, 3.6vw, 1.05rem);
         font-weight: 800;
@@ -156,35 +199,62 @@
         box-shadow:
           0 10px 24px var(--primary-btn-shadow),
           inset 0 1px 1px rgba(255, 255, 255, 0.45);
+        animation: btnFloatPulse 2.8s ease-in-out infinite;
         transition:
           transform 0.2s ease,
           box-shadow 0.2s ease,
           filter 0.2s ease;
       }
 
+      .draw-btn::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 42%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0) 0%,
+          rgba(255, 255, 255, 0.55) 50%,
+          rgba(255, 255, 255, 0) 100%
+        );
+        transform: translateX(-160%) skewX(-24deg);
+        animation: btnSheen 3.4s ease-in-out infinite;
+        pointer-events: none;
+      }
+
       .draw-btn:hover {
-        transform: translateY(-2px);
+        animation-play-state: paused;
+        transform: translateY(-3px) scale(1.03);
         box-shadow:
-          0 14px 30px var(--primary-btn-hover-shadow),
+          0 16px 32px var(--primary-btn-hover-shadow),
           inset 0 1px 1px rgba(255, 255, 255, 0.6);
-        filter: brightness(1.06);
+        filter: brightness(1.07);
       }
 
       .draw-btn:active {
-        transform: translateY(0) scale(0.98);
+        transform: translateY(0) scale(0.95);
+      }
+
+      .draw-btn.is-bursting {
+        animation:
+          btnClickBurst 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+          btnFloatPulse 2.8s ease-in-out 0.36s infinite;
       }
 
       .copy-all-btn {
-        padding: 13px 22px;
+        padding: 8px 14px;
         border: 1px solid var(--chip-border);
         border-radius: 999px;
         background: var(--card-bg);
         color: var(--accent-color);
-        font-size: clamp(0.9rem, 3.4vw, 0.98rem);
-        font-weight: 800;
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.2px;
         cursor: pointer;
         backdrop-filter: blur(12px);
-        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
+        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.28);
         transition:
           background 0.2s ease,
           color 0.2s ease,
@@ -197,11 +267,11 @@
         background: var(--accent-hover-bg);
         color: var(--accent-hover-text);
         border-color: transparent;
-        transform: translateY(-2px);
+        transform: translateY(-1px);
       }
 
       .copy-all-btn:active:not(:disabled) {
-        transform: scale(0.98);
+        transform: scale(0.96);
       }
 
       .copy-all-btn:disabled,
@@ -253,7 +323,6 @@
           inset 0 1px 0 rgba(255, 255, 255, 0.06);
       }
 
-      /* 6개 로또 공을 항상 한 줄로 유지하는 컨테이너 */
       .balls-row {
         display: flex;
         flex-wrap: nowrap;
@@ -347,7 +416,6 @@
         cursor: pointer;
       }
 
-      /* 추첨 전 빈 공 슬롯 스타일 */
       .ball-empty {
         background: radial-gradient(
           circle at 30% 24%,
@@ -429,7 +497,6 @@
           inset 0 -5px 10px rgba(6, 78, 59, 0.35);
       }
 
-      /* 고정 하이라이트 점 */
       .balls-row > div.ball::before {
         content: "";
         position: absolute;
@@ -448,7 +515,6 @@
         background: rgba(255, 255, 255, 0.18);
       }
 
-      /* 흐르는 광택 그라데이션 */
       .balls-row > div.ball.revealed::after {
         content: "";
         position: absolute;
@@ -536,7 +602,6 @@
         z-index: 10;
       }
 
-      /* 모바일 화면 (640px 이하) */
       @media (max-width: 640px) {
         :root {
           --ball-size: clamp(36px, calc((100vw - 88px) / 6), 46px);
@@ -567,7 +632,8 @@
         }
 
         .copy-all-btn {
-          padding: 11px 18px;
+          padding: 6px 12px;
+          font-size: 0.72rem;
         }
 
         .games-list {
@@ -592,7 +658,6 @@
         }
       }
 
-      /* 초소형 모바일 화면 (360px 이하) */
       @media (max-width: 360px) {
         :root {
           --ball-size: 34px;
@@ -747,6 +812,7 @@
 
       const GAME_COUNT = 5;
       const lottoContainer = document.querySelector("#lottoContainer");
+      const drawBtn = document.querySelector("#drawBtn");
       const copyAllBtn = document.querySelector("#copyAllBtn");
       const toastEl = document.querySelector("#toast");
 
@@ -942,7 +1008,11 @@
         }
       });
 
-      document.querySelector("#drawBtn").addEventListener("click", () => {
+      drawBtn.addEventListener("click", () => {
+        drawBtn.classList.remove("is-bursting");
+        void drawBtn.offsetWidth;
+        drawBtn.classList.add("is-bursting");
+
         applyRandomTheme();
         renderAllGames();
       });
