@@ -42,7 +42,7 @@
         --chip-bg: rgba(148, 163, 184, 0.08);
         --chip-border: rgba(226, 232, 240, 0.14);
         --chip-color: #cbd5e1;
-        --footer-bg: rgba(13, 17, 26, 0.82);
+        --footer-bg: rgba(13, 17, 26, 0.88);
         --footer-color: #94a3b8;
         --footer-border: rgba(226, 232, 240, 0.1);
         --star-tint: #f8fafc;
@@ -134,7 +134,7 @@
           transform: translate3d(0, 0, 0);
         }
         100% {
-          transform: translate3d(-120px, 90px, 0);
+          transform: translate3d(-96px, 72px, 0);
         }
       }
 
@@ -143,17 +143,7 @@
           transform: translate3d(0, 0, 0);
         }
         100% {
-          transform: translate3d(-220px, 160px, 0);
-        }
-      }
-
-      @keyframes starTwinkle {
-        0%,
-        100% {
-          opacity: 0.45;
-        }
-        50% {
-          opacity: 0.92;
+          transform: translate3d(-176px, 128px, 0);
         }
       }
 
@@ -163,13 +153,13 @@
           opacity: 0;
         }
         10% {
-          opacity: 0.78;
+          opacity: 0.72;
         }
         75% {
-          opacity: 0.25;
+          opacity: 0.2;
         }
         100% {
-          transform: translate3d(-440px, 275px, 0) rotate(-32deg);
+          transform: translate3d(-380px, 238px, 0) rotate(-32deg);
           opacity: 0;
         }
       }
@@ -177,7 +167,7 @@
       body {
         position: relative;
         background: var(--body-bg);
-        background-size: 155% 155%;
+        background-size: 140% 140%;
         background-attachment: fixed;
         min-height: 100vh;
         margin: 0;
@@ -187,8 +177,7 @@
         flex-direction: column;
         align-items: center;
         padding: 54px 16px 92px;
-        will-change: background-position;
-        animation: bgDrift 20s ease-in-out infinite;
+        animation: bgDrift 24s ease-in-out infinite;
         transition: background 0.5s ease;
         overflow-x: hidden;
       }
@@ -199,58 +188,55 @@
         z-index: 0;
         pointer-events: none;
         overflow: hidden;
+        contain: strict;
+        transform: translateZ(0);
       }
 
       .star-layer {
         position: absolute;
-        inset: -160px;
-        will-change: transform, opacity;
+        inset: -140px;
+        will-change: transform;
+        transform: translateZ(0);
       }
 
       .star-layer--far {
-        animation:
-          starDriftFar 58s linear infinite,
-          starTwinkle 7.5s ease-in-out infinite;
+        animation: starDriftFar 64s linear infinite;
       }
 
       .star-layer--near {
-        animation:
-          starDriftNear 34s linear infinite,
-          starTwinkle 5.2s ease-in-out infinite;
+        animation: starDriftNear 38s linear infinite;
       }
 
       .star-dot {
         position: absolute;
         border-radius: 50%;
         background: var(--star-tint);
-        box-shadow: 0 0 8px rgba(255, 255, 255, 0.35);
       }
 
       .shooting-star {
         position: absolute;
         top: 12%;
         right: 8%;
-        width: 110px;
+        width: 96px;
         height: 1.5px;
         border-radius: 999px;
         background: linear-gradient(
           90deg,
-          rgba(255, 255, 255, 0.85) 0%,
-          rgba(255, 255, 255, 0.28) 45%,
+          rgba(255, 255, 255, 0.8) 0%,
+          rgba(255, 255, 255, 0.22) 45%,
           rgba(255, 255, 255, 0) 100%
         );
-        filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.35));
         opacity: 0;
-        animation: shootingStar 9.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
         will-change: transform, opacity;
+        animation: shootingStar 10.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
       }
 
       .shooting-star--delayed {
         top: 28%;
         right: 26%;
-        width: 82px;
-        animation-delay: 4.8s;
-        animation-duration: 11s;
+        width: 72px;
+        animation-delay: 5.2s;
+        animation-duration: 12s;
       }
 
       h1,
@@ -346,13 +332,12 @@
         padding: 8px 14px;
         border: 1px solid var(--chip-border);
         border-radius: 999px;
-        background: rgba(16, 20, 29, 0.55);
+        background: rgba(16, 20, 29, 0.72);
         color: var(--accent-color);
         font-size: 0.78rem;
         font-weight: 600;
         letter-spacing: -0.01em;
         cursor: pointer;
-        backdrop-filter: blur(12px);
         box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
         transition:
           background 0.2s ease,
@@ -643,7 +628,7 @@
         left: 50%;
         bottom: 24px;
         transform: translate(-50%, 16px);
-        background: rgba(15, 20, 30, 0.94);
+        background: rgba(15, 20, 30, 0.96);
         color: #f8fafc;
         border: 1px solid var(--chip-border);
         padding: 10px 20px;
@@ -651,7 +636,6 @@
         font-size: 0.86rem;
         font-weight: 600;
         box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48);
-        backdrop-filter: blur(14px);
         opacity: 0;
         pointer-events: none;
         transition:
@@ -675,7 +659,6 @@
         color: var(--footer-color);
         background: var(--footer-bg);
         border: 1px solid var(--footer-border);
-        backdrop-filter: blur(12px);
         padding: 6px 12px;
         border-radius: 999px;
         box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
@@ -684,6 +667,9 @@
       }
 
       @media (prefers-reduced-motion: reduce) {
+        body,
+        h1,
+        .draw-btn::after,
         .star-layer--far,
         .star-layer--near,
         .shooting-star {
@@ -702,8 +688,12 @@
         body {
           padding: 32px 10px 84px;
           background-attachment: scroll;
-          background-size: 190% 190%;
-          animation-duration: 24s;
+          background-size: 100% 100%;
+          animation: none;
+        }
+
+        .shooting-star {
+          display: none;
         }
 
         h1 {
@@ -887,6 +877,10 @@
         const nearLayer = document.querySelector("#starLayerNear");
         if (!farLayer || !nearLayer) return;
 
+        const isMobile = window.matchMedia("(max-width: 640px)").matches;
+        const farCount = isMobile ? 28 : 44;
+        const nearCount = isMobile ? 14 : 22;
+
         const createStars = (count, minSize, maxSize, minAlpha, maxAlpha) => {
           const frag = document.createDocumentFragment();
           for (let i = 0; i < count; i++) {
@@ -896,8 +890,8 @@
               minSize +
               Math.random() * (maxSize - minSize)
             ).toFixed(2);
-            const x = (Math.random() * 115).toFixed(2);
-            const y = (Math.random() * 115).toFixed(2);
+            const x = (Math.random() * 112).toFixed(2);
+            const y = (Math.random() * 112).toFixed(2);
             const alpha = (
               minAlpha +
               Math.random() * (maxAlpha - minAlpha)
@@ -912,8 +906,8 @@
           return frag;
         };
 
-        farLayer.appendChild(createStars(52, 1.1, 2.0, 0.25, 0.6));
-        nearLayer.appendChild(createStars(26, 1.8, 2.9, 0.45, 0.9));
+        farLayer.appendChild(createStars(farCount, 1.1, 1.9, 0.25, 0.55));
+        nearLayer.appendChild(createStars(nearCount, 1.7, 2.6, 0.42, 0.85));
       }
 
       function applyRandomTheme() {
