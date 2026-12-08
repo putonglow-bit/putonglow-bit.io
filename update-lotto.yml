@@ -1,0 +1,37 @@
+name: Update Last 10 Lotto Rounds
+
+on:
+  schedule:
+    # 매주 토요일 13:00 UTC = 한국시간(KST) 토요일 22:00 (추첨 이후)
+    - cron: "0 13 * * 6"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-lotto:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Fetch latest 10 lotto rounds
+        run: node scripts/fetch-lotto.mjs
+
+      - name: Commit and push if updated
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet lotto-history.json; then
+            echo "No changes to lotto-history.json"
+          else
+            git add lotto-history.json
+            git commit -m "chore: update last 10 lotto rounds"
+            git push
+          fi
