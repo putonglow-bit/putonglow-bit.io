@@ -425,6 +425,10 @@
         gap: var(--ball-gap);
       }
 
+      .balls-row.is-empty {
+        display: none;
+      }
+
       .game-label {
         font-weight: 700;
         font-size: 0.88rem;
@@ -510,15 +514,6 @@
         cursor: pointer;
       }
 
-      .ball-empty {
-        background: transparent !important;
-        border: none !important;
-        box-shadow: none !important;
-        opacity: 1 !important;
-        animation: none !important;
-        pointer-events: none;
-      }
-
       .ball-1-10 {
         background: radial-gradient(
           circle at 30% 24%,
@@ -599,10 +594,6 @@
         transform: rotate(-22deg);
         pointer-events: none;
         z-index: 1;
-      }
-
-      .balls-row > div.ball.ball-empty::before {
-        display: none;
       }
 
       .balls-row > div.ball.revealed::after {
@@ -1031,26 +1022,26 @@
           Array.isArray(gameObj.numbers) && gameObj.numbers.length === 6;
         const baseDelay = useStaggerDelay ? gameIndex * 0.12 : 0;
 
-        let rowHtml = `<div class="lotto-wrap" data-game-index="${gameIndex}"><span class="game-label">${gameIndex + 1}게임</span><div class="balls-row">`;
+        let rowHtml = `<div class="lotto-wrap" data-game-index="${gameIndex}"><span class="game-label">${gameIndex + 1}게임</span>`;
 
         if (!isDrawn) {
-          for (let i = 0; i < 6; i++) {
-            rowHtml += `<div class="ball ball-empty"></div>`;
-          }
+          rowHtml += `<div class="balls-row is-empty"></div>`;
         } else {
+          rowHtml += `<div class="balls-row">`;
           for (let i = 0; i < gameObj.numbers.length; i++) {
             const num = gameObj.numbers[i];
             const colorClass = getBallColorClass(num);
             const delay = (baseDelay + i * 0.05).toFixed(2);
             rowHtml += `<div class="ball revealed ${colorClass}" data-ball-num="${num}" style="animation-delay: ${delay}s;">${num}</div>`;
           }
+          rowHtml += `</div>`;
         }
 
         const actionLabel = isDrawn
           ? `${gameIndex + 1}게임 다시 뽑기`
           : `${gameIndex + 1}게임 뽑기`;
 
-        rowHtml += `</div><div class="row-actions"><button type="button" class="redraw-btn" data-game-index="${gameIndex}">${actionLabel}</button><button type="button" class="copy-game-btn" data-game-index="${gameIndex}" ${isDrawn ? "" : "disabled"}>복사</button></div>`;
+        rowHtml += `<div class="row-actions"><button type="button" class="redraw-btn" data-game-index="${gameIndex}">${actionLabel}</button><button type="button" class="copy-game-btn" data-game-index="${gameIndex}" ${isDrawn ? "" : "disabled"}>복사</button></div>`;
         rowHtml += "</div>";
 
         return rowHtml;
