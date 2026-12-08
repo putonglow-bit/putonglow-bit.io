@@ -45,6 +45,7 @@
         --footer-bg: rgba(13, 17, 26, 0.82);
         --footer-color: #94a3b8;
         --footer-border: rgba(226, 232, 240, 0.1);
+        --star-tint: #f8fafc;
 
         --ball-size: 54px;
         --ball-font: 1.38rem;
@@ -128,7 +129,53 @@
         }
       }
 
+      @keyframes starDriftFar {
+        0% {
+          transform: translate3d(0, 0, 0);
+        }
+        100% {
+          transform: translate3d(-120px, 90px, 0);
+        }
+      }
+
+      @keyframes starDriftNear {
+        0% {
+          transform: translate3d(0, 0, 0);
+        }
+        100% {
+          transform: translate3d(-220px, 160px, 0);
+        }
+      }
+
+      @keyframes starTwinkle {
+        0%,
+        100% {
+          opacity: 0.45;
+        }
+        50% {
+          opacity: 0.92;
+        }
+      }
+
+      @keyframes shootingStar {
+        0% {
+          transform: translate3d(0, 0, 0) rotate(-32deg);
+          opacity: 0;
+        }
+        10% {
+          opacity: 0.78;
+        }
+        75% {
+          opacity: 0.25;
+        }
+        100% {
+          transform: translate3d(-440px, 275px, 0) rotate(-32deg);
+          opacity: 0;
+        }
+      }
+
       body {
+        position: relative;
         background: var(--body-bg);
         background-size: 155% 155%;
         background-attachment: fixed;
@@ -143,6 +190,75 @@
         will-change: background-position;
         animation: bgDrift 20s ease-in-out infinite;
         transition: background 0.5s ease;
+        overflow-x: hidden;
+      }
+
+      .starfield {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        overflow: hidden;
+      }
+
+      .star-layer {
+        position: absolute;
+        inset: -160px;
+        will-change: transform, opacity;
+      }
+
+      .star-layer--far {
+        animation:
+          starDriftFar 58s linear infinite,
+          starTwinkle 7.5s ease-in-out infinite;
+      }
+
+      .star-layer--near {
+        animation:
+          starDriftNear 34s linear infinite,
+          starTwinkle 5.2s ease-in-out infinite;
+      }
+
+      .star-dot {
+        position: absolute;
+        border-radius: 50%;
+        background: var(--star-tint);
+        box-shadow: 0 0 8px rgba(255, 255, 255, 0.35);
+      }
+
+      .shooting-star {
+        position: absolute;
+        top: 12%;
+        right: 8%;
+        width: 110px;
+        height: 1.5px;
+        border-radius: 999px;
+        background: linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.85) 0%,
+          rgba(255, 255, 255, 0.28) 45%,
+          rgba(255, 255, 255, 0) 100%
+        );
+        filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.35));
+        opacity: 0;
+        animation: shootingStar 9.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+        will-change: transform, opacity;
+      }
+
+      .shooting-star--delayed {
+        top: 28%;
+        right: 26%;
+        width: 82px;
+        animation-delay: 4.8s;
+        animation-duration: 11s;
+      }
+
+      h1,
+      .top-actions,
+      .games-list,
+      .copyright-footer {
+        position: relative;
+        z-index: 1;
       }
 
       h1 {
@@ -583,6 +699,14 @@
         z-index: 10;
       }
 
+      @media (prefers-reduced-motion: reduce) {
+        .star-layer--far,
+        .star-layer--near,
+        .shooting-star {
+          animation: none;
+        }
+      }
+
       @media (max-width: 640px) {
         :root {
           --ball-size: clamp(36px, calc((100vw - 88px) / 6), 46px);
@@ -660,6 +784,13 @@
     </style>
   </head>
   <body>
+    <div class="starfield" aria-hidden="true">
+      <div id="starLayerFar" class="star-layer star-layer--far"></div>
+      <div id="starLayerNear" class="star-layer star-layer--near"></div>
+      <div class="shooting-star"></div>
+      <div class="shooting-star shooting-star--delayed"></div>
+    </div>
+
     <h1>6/45 당신의 인생을 빛나게! <br />🍀오늘의 행운 번호🍀</h1>
     <div class="top-actions">
       <button type="button" id="drawBtn" class="draw-btn">
@@ -695,6 +826,7 @@
           chipBg: "rgba(148, 163, 184, 0.09)",
           chipBorder: "rgba(226, 232, 240, 0.14)",
           chipColor: "#cbd5e1",
+          starTint: "#f6e7be",
         },
         {
           name: "atelier-burgundy-ivory",
@@ -716,6 +848,7 @@
           chipBg: "rgba(245, 226, 208, 0.07)",
           chipBorder: "rgba(245, 226, 208, 0.14)",
           chipColor: "#e2d5ce",
+          starTint: "#fae8dc",
         },
         {
           name: "deep-cypress-silk",
@@ -737,6 +870,7 @@
           chipBg: "rgba(205, 232, 222, 0.07)",
           chipBorder: "rgba(205, 232, 222, 0.14)",
           chipColor: "#cbd5e1",
+          starTint: "#dcf4ec",
         },
         {
           name: "midnight-slate-silver",
@@ -758,10 +892,45 @@
           chipBg: "rgba(203, 213, 225, 0.07)",
           chipBorder: "rgba(203, 213, 225, 0.14)",
           chipColor: "#cbd5e1",
+          starTint: "#e2e8f0",
         },
       ];
 
       let currentThemeName = null;
+
+      function populateStarfield() {
+        const farLayer = document.querySelector("#starLayerFar");
+        const nearLayer = document.querySelector("#starLayerNear");
+        if (!farLayer || !nearLayer) return;
+
+        const createStars = (count, minSize, maxSize, minAlpha, maxAlpha) => {
+          const frag = document.createDocumentFragment();
+          for (let i = 0; i < count; i++) {
+            const dot = document.createElement("span");
+            dot.className = "star-dot";
+            const size = (
+              minSize +
+              Math.random() * (maxSize - minSize)
+            ).toFixed(2);
+            const x = (Math.random() * 115).toFixed(2);
+            const y = (Math.random() * 115).toFixed(2);
+            const alpha = (
+              minAlpha +
+              Math.random() * (maxAlpha - minAlpha)
+            ).toFixed(2);
+            dot.style.width = `${size}px`;
+            dot.style.height = `${size}px`;
+            dot.style.left = `${x}%`;
+            dot.style.top = `${y}%`;
+            dot.style.opacity = alpha;
+            frag.appendChild(dot);
+          }
+          return frag;
+        };
+
+        farLayer.appendChild(createStars(52, 1.1, 2.0, 0.25, 0.6));
+        nearLayer.appendChild(createStars(26, 1.8, 2.9, 0.45, 0.9));
+      }
 
       function applyRandomTheme() {
         const candidates = COLOR_THEMES.filter(
@@ -788,6 +957,7 @@
         root.setProperty("--chip-bg", theme.chipBg);
         root.setProperty("--chip-border", theme.chipBorder);
         root.setProperty("--chip-color", theme.chipColor);
+        root.setProperty("--star-tint", theme.starTint);
       }
 
       const GAME_COUNT = 5;
@@ -997,6 +1167,7 @@
         renderAllGames();
       });
 
+      populateStarfield();
       applyRandomTheme();
       initHiddenGames();
     </script>
