@@ -46,9 +46,9 @@
         --footer-border: rgba(226, 232, 240, 0.1);
         --star-tint: #f8fafc;
 
-        --ball-size: 52px;
-        --ball-font: 1.32rem;
-        --ball-gap: 8px;
+        --ball-size: 54px;
+        --ball-font: 1.35rem;
+        --ball-gap: 10px;
       }
 
       * {
@@ -147,33 +147,19 @@
 
       @keyframes shootingStar {
         0% {
-          transform: translate3d(0, 0, 0) rotate(-32deg);
+          transform: translate3d(0, 0, 0) rotate(-32deg) scaleX(0.5);
           opacity: 0;
         }
-        10% {
-          opacity: 0.72;
+        8% {
+          opacity: 0.92;
+          transform: translate3d(-32px, 20px, 0) rotate(-32deg) scaleX(1);
         }
-        75% {
-          opacity: 0.2;
+        72% {
+          opacity: 0.45;
         }
         100% {
-          transform: translate3d(-380px, 238px, 0) rotate(-32deg);
+          transform: translate3d(-440px, 275px, 0) rotate(-32deg) scaleX(0.85);
           opacity: 0;
-        }
-      }
-
-      @keyframes popIn {
-        0% {
-          opacity: 0;
-          transform: translateY(16px) scale(0.68) rotate(-8deg);
-        }
-        68% {
-          opacity: 1;
-          transform: translateY(-4px) scale(1.04) rotate(1.5deg);
-        }
-        100% {
-          opacity: 1;
-          transform: translateY(0) scale(1) rotate(0deg);
         }
       }
 
@@ -189,7 +175,7 @@
         display: flex;
         flex-direction: column;
         align-items: center;
-        padding: 46px 16px 96px;
+        padding: 36px 20px 88px;
         animation: bgDrift 24s ease-in-out infinite;
         transition: background 0.5s ease;
         overflow-x: hidden;
@@ -228,28 +214,49 @@
 
       .shooting-star {
         position: absolute;
-        top: 12%;
-        right: 8%;
-        width: 96px;
-        height: 1.5px;
+        top: 10%;
+        right: 9%;
+        width: 120px;
+        height: 2px;
         border-radius: 999px;
+        transform-origin: right center;
         background: linear-gradient(
           90deg,
-          rgba(255, 255, 255, 0.8) 0%,
-          rgba(255, 255, 255, 0.22) 45%,
-          rgba(255, 255, 255, 0) 100%
+          rgba(255, 255, 255, 0) 0%,
+          rgba(255, 255, 255, 0.25) 55%,
+          rgba(255, 255, 255, 0.95) 100%
         );
+        box-shadow: 0 0 8px rgba(255, 255, 255, 0.45);
         opacity: 0;
         will-change: transform, opacity;
-        animation: shootingStar 10.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+        animation: shootingStar 8.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
       }
 
-      .shooting-star--delayed {
-        top: 28%;
-        right: 26%;
-        width: 72px;
-        animation-delay: 5.2s;
-        animation-duration: 12s;
+      .shooting-star--2 {
+        top: 24%;
+        right: 28%;
+        width: 92px;
+        height: 1.5px;
+        animation-delay: 2.8s;
+        animation-duration: 9.8s;
+      }
+
+      .shooting-star--3 {
+        top: 16%;
+        right: 52%;
+        width: 108px;
+        height: 1.5px;
+        animation-delay: 5.4s;
+        animation-duration: 11s;
+      }
+
+      .shooting-star--4 {
+        top: 38%;
+        right: 16%;
+        width: 84px;
+        height: 1.5px;
+        animation-delay: 7.2s;
+        animation-duration: 10.4s;
       }
 
       .page-shell,
@@ -260,7 +267,7 @@
 
       .page-shell {
         width: 100%;
-        max-width: 1040px;
+        max-width: 1240px;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -276,7 +283,7 @@
         font-weight: 800;
         letter-spacing: -0.02em;
         line-height: 1.34;
-        margin: 0 0 12px;
+        margin: 0 0 10px;
         text-align: center;
         filter: drop-shadow(0 6px 18px var(--title-shadow));
         animation: titleGlide 10s ease-in-out infinite;
@@ -284,7 +291,7 @@
       }
 
       .daily-message {
-        margin: 0 0 28px;
+        margin: 0 0 22px;
         padding: 8px 18px;
         border-radius: 999px;
         background: rgba(15, 20, 30, 0.58);
@@ -299,9 +306,9 @@
       .workspace-layout {
         width: 100%;
         display: grid;
-        grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+        grid-template-columns: minmax(290px, 340px) minmax(0, 1fr);
         gap: 20px;
-        align-items: start;
+        align-items: stretch;
       }
 
       .history-panel {
@@ -313,6 +320,7 @@
         display: flex;
         flex-direction: column;
         gap: 14px;
+        min-height: 100%;
       }
 
       .history-header {
@@ -357,7 +365,9 @@
         display: flex;
         flex-direction: column;
         gap: 12px;
-        max-height: 520px;
+        flex: 1 1 auto;
+        min-height: 460px;
+        max-height: 700px;
         overflow-y: auto;
         padding-right: 2px;
       }
@@ -437,12 +447,12 @@
       }
 
       .history-empty {
-        margin: 0;
-        padding: 24px 12px;
+        margin: auto 0;
+        padding: 36px 14px;
         text-align: center;
         font-size: 0.82rem;
         color: #94a3b8;
-        line-height: 1.5;
+        line-height: 1.6;
       }
 
       .main-column {
@@ -452,16 +462,112 @@
         min-width: 0;
       }
 
+      .spotlight-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+        align-items: stretch;
+      }
+
       .draw-card {
         background: var(--panel-bg);
         border: 1px solid var(--panel-border);
         border-radius: 24px;
-        padding: 28px 22px;
+        padding: 24px;
         box-shadow: 0 16px 36px rgba(0, 0, 0, 0.44);
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 22px;
+        gap: 18px;
+      }
+
+      .fixed-picker-bar {
+        width: 100%;
+        padding: 12px 14px;
+        border-radius: 16px;
+        background: rgba(8, 11, 18, 0.45);
+        border: 1px solid rgba(226, 232, 240, 0.08);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .fixed-picker-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .fixed-picker-label {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--accent-color);
+      }
+
+      .fixed-picker-hint {
+        font-size: 0.72rem;
+        color: #94a3b8;
+      }
+
+      .fixed-input-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .fixed-num-input {
+        width: 82px;
+        padding: 7px 10px;
+        border-radius: 10px;
+        border: 1px solid var(--chip-border);
+        background: rgba(15, 20, 30, 0.9);
+        color: #f8fafc;
+        font-size: 0.84rem;
+        font-weight: 700;
+        outline: none;
+      }
+
+      .fixed-num-input:focus {
+        border-color: var(--accent-color);
+      }
+
+      .fixed-selected-chips {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+        flex: 1 1 auto;
+      }
+
+      .fixed-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: var(--accent-hover-bg);
+        border: 1px solid var(--accent-color);
+        color: #f8fafc;
+        font-size: 0.78rem;
+        font-weight: 700;
+      }
+
+      .fixed-chip-remove {
+        border: none;
+        background: transparent;
+        color: #cbd5e1;
+        font-size: 0.78rem;
+        font-weight: 700;
+        cursor: pointer;
+        padding: 0;
+        line-height: 1;
+      }
+
+      .fixed-chip-remove:hover {
+        color: #ffffff;
       }
 
       .top-actions {
@@ -475,7 +581,7 @@
       .draw-btn {
         position: relative;
         overflow: hidden;
-        padding: 13px 28px;
+        padding: 13px 26px;
         border: 1px solid rgba(255, 255, 255, 0.24);
         border-radius: 999px;
         background: var(--primary-btn-gradient);
@@ -528,7 +634,7 @@
       }
 
       .five-draw-btn {
-        padding: 12px 20px;
+        padding: 12px 18px;
         border: 1px solid var(--chip-border);
         border-radius: 999px;
         background: rgba(20, 26, 38, 0.85);
@@ -586,7 +692,7 @@
 
       .balls-row {
         display: flex;
-        flex-wrap: nowrap;
+        flex-wrap: wrap;
         justify-content: center;
         align-items: center;
         gap: var(--ball-gap);
@@ -594,7 +700,22 @@
       }
 
       .balls-row.is-empty {
-        display: none;
+        display: flex;
+      }
+
+      .placeholder-ball {
+        flex: 0 0 var(--ball-size);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: var(--ball-size);
+        height: var(--ball-size);
+        border-radius: 50%;
+        border: 1px dashed rgba(226, 232, 240, 0.2);
+        background: rgba(255, 255, 255, 0.02);
+        color: rgba(148, 163, 184, 0.55);
+        font-size: 0.82rem;
+        font-weight: 700;
       }
 
       .balls-row > div.ball {
@@ -755,6 +876,7 @@
         display: flex;
         flex-direction: column;
         align-items: center;
+        justify-content: space-between;
         gap: 14px;
       }
 
@@ -805,15 +927,20 @@
         transition: background 0.2s ease, color 0.2s ease;
       }
 
-      .mini-copy-btn:hover {
+      .mini-copy-btn:hover:not(:disabled) {
         background: var(--accent-hover-bg);
         color: var(--accent-hover-text);
       }
 
+      .mini-copy-btn:disabled {
+        opacity: 0.38;
+        cursor: not-allowed;
+      }
+
       .pick-balls {
-        --ball-size: 44px;
-        --ball-font: 1.08rem;
-        --ball-gap: 7px;
+        --ball-size: 40px;
+        --ball-font: 0.98rem;
+        --ball-gap: 6px;
       }
 
       .pick-balls > div.ball {
@@ -821,11 +948,19 @@
         animation: none;
       }
 
+      .empty-inline-note {
+        font-size: 0.8rem;
+        color: #94a3b8;
+        padding: 8px 4px;
+        text-align: center;
+      }
+
       .rounds-list {
         width: 100%;
         display: flex;
         flex-direction: column;
         gap: 8px;
+        min-height: 220px;
         max-height: 360px;
         overflow-y: auto;
         padding-right: 2px;
@@ -894,12 +1029,12 @@
 
       .rounds-status {
         width: 100%;
-        margin: 0;
-        padding: 14px 10px;
+        margin: auto 0;
+        padding: 24px 12px;
         text-align: center;
         font-size: 0.82rem;
         color: #94a3b8;
-        line-height: 1.5;
+        line-height: 1.6;
       }
 
       .modal-backdrop {
@@ -1096,9 +1231,19 @@
         }
       }
 
-      @media (max-width: 820px) {
+      @media (max-width: 960px) {
         .workspace-layout {
           grid-template-columns: 1fr;
+          align-items: start;
+        }
+
+        .spotlight-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .history-list {
+          min-height: 0;
+          max-height: 520px;
         }
 
         .main-column {
@@ -1124,7 +1269,8 @@
           animation: none;
         }
 
-        .shooting-star {
+        .shooting-star--3,
+        .shooting-star--4 {
           display: none;
         }
 
@@ -1138,9 +1284,9 @@
         }
 
         .draw-card {
-          padding: 22px 14px;
+          padding: 20px 14px;
           border-radius: 20px;
-          gap: 18px;
+          gap: 16px;
         }
 
         .draw-btn {
@@ -1214,7 +1360,9 @@
       <div id="starLayerFar" class="star-layer star-layer--far"></div>
       <div id="starLayerNear" class="star-layer star-layer--near"></div>
       <div class="shooting-star"></div>
-      <div class="shooting-star shooting-star--delayed"></div>
+      <div class="shooting-star shooting-star--2"></div>
+      <div class="shooting-star shooting-star--3"></div>
+      <div class="shooting-star shooting-star--4"></div>
     </div>
 
     <div class="page-shell">
@@ -1233,7 +1381,32 @@
         </aside>
 
         <div class="main-column">
-          <section class="draw-card" aria-label="번호 뽑기">
+          <section class="draw-card" aria-label="번호 지정 및 뽑기">
+            <div class="fixed-picker-bar">
+              <div class="fixed-picker-top">
+                <span class="fixed-picker-label">📌 내 지정 번호 (최대 5개)</span>
+                <span class="fixed-picker-hint">1~45 입력 후 Enter 또는 추가</span>
+              </div>
+              <div class="fixed-input-row">
+                <input
+                  type="number"
+                  id="fixedNumInput"
+                  class="fixed-num-input"
+                  min="1"
+                  max="45"
+                  placeholder="1~45"
+                  aria-label="지정할 번호 입력"
+                />
+                <button type="button" id="addFixedNumBtn" class="mini-copy-btn">
+                  추가
+                </button>
+                <button type="button" id="clearFixedNumBtn" class="mini-copy-btn">
+                  지정 초기화
+                </button>
+                <div id="fixedChipsWrap" class="fixed-selected-chips"></div>
+              </div>
+            </div>
+
             <div class="top-actions">
               <button type="button" id="drawBtn" class="draw-btn">
                 행운 번호 뽑기
@@ -1248,18 +1421,33 @@
             <div id="currentBallsRow" class="balls-row is-empty"></div>
           </section>
 
-          <section class="pick-card" aria-label="건율의 추천 번호">
-            <div class="pick-card-header">
-              <div class="pick-header-left">
-                <span class="pick-badge">✨ 건율의 추천 번호</span>
-                <span id="geonyulPickDate" class="pick-date-tag"></span>
+          <div class="spotlight-grid">
+            <section class="pick-card" aria-label="지정한 번호 보기">
+              <div class="pick-card-header">
+                <div class="pick-header-left">
+                  <span class="pick-badge">📌 지정한 번호</span>
+                  <span id="fixedCountTag" class="pick-date-tag">0개 선택됨</span>
+                </div>
+                <button type="button" id="copyFixedBtn" class="mini-copy-btn" disabled>
+                  복사
+                </button>
               </div>
-              <button type="button" id="copyPickBtn" class="mini-copy-btn">
-                복사
-              </button>
-            </div>
-            <div id="geonyulBallsRow" class="balls-row pick-balls"></div>
-          </section>
+              <div id="fixedBallsRow" class="balls-row pick-balls"></div>
+            </section>
+
+            <section class="pick-card" aria-label="건율의 추천 번호">
+              <div class="pick-card-header">
+                <div class="pick-header-left">
+                  <span class="pick-badge">✨ 건율의 추천 번호</span>
+                  <span id="geonyulPickDate" class="pick-date-tag"></span>
+                </div>
+                <button type="button" id="copyPickBtn" class="mini-copy-btn">
+                  복사
+                </button>
+              </div>
+              <div id="geonyulBallsRow" class="balls-row pick-balls"></div>
+            </section>
+          </div>
 
           <section class="pick-card" aria-label="지난 10회차 당첨 번호">
             <div class="pick-card-header">
@@ -1319,7 +1507,9 @@
     <script>
       const HISTORY_STORAGE_KEY = "lotto_daily_history_v1";
       const DAILY_PICK_STORAGE_KEY = "lotto_geonyul_daily_pick_v1";
+      const FIXED_NUMBERS_STORAGE_KEY = "lotto_user_fixed_numbers_v1";
       const LOTTO_JSON_URL = "./lotto-history.json";
+      const MAX_FIXED_NUMBERS = 5;
 
       const DAILY_MESSAGES = [
         "작은 흐름이 큰 전환점이 되는 하루, 담백하게 한 수 골라보세요.",
@@ -1425,9 +1615,18 @@
       let currentThemeName = null;
       let currentNumbers = null;
       let fiveGameSets = [];
+      let fixedNumbers = loadFixedNumbers();
       let historyRecords = loadHistory();
       let geonyulDailyPick = getOrCreateDailyGeonyulPick();
       let toastTimer = null;
+
+      const fixedNumInput = document.querySelector("#fixedNumInput");
+      const addFixedNumBtn = document.querySelector("#addFixedNumBtn");
+      const clearFixedNumBtn = document.querySelector("#clearFixedNumBtn");
+      const fixedChipsWrap = document.querySelector("#fixedChipsWrap");
+      const fixedBallsRow = document.querySelector("#fixedBallsRow");
+      const fixedCountTag = document.querySelector("#fixedCountTag");
+      const copyFixedBtn = document.querySelector("#copyFixedBtn");
 
       const drawBtn = document.querySelector("#drawBtn");
       const fiveDrawBtn = document.querySelector("#fiveDrawBtn");
@@ -1556,13 +1755,82 @@
         document.body.removeChild(textarea);
       }
 
+      function loadFixedNumbers() {
+        try {
+          const raw = localStorage.getItem(FIXED_NUMBERS_STORAGE_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return [];
+          return parsed
+            .filter((n) => Number.isInteger(n) && n >= 1 && n <= 45)
+            .slice(0, MAX_FIXED_NUMBERS)
+            .sort((a, b) => a - b);
+        } catch {
+          return [];
+        }
+      }
+
+      function saveFixedNumbers() {
+        try {
+          localStorage.setItem(FIXED_NUMBERS_STORAGE_KEY, JSON.stringify(fixedNumbers));
+        } catch {}
+      }
+
+      function renderFixedSection() {
+        fixedCountTag.textContent = `${fixedNumbers.length}/${MAX_FIXED_NUMBERS}개 지정됨`;
+        copyFixedBtn.disabled = fixedNumbers.length === 0;
+
+        fixedChipsWrap.innerHTML = fixedNumbers
+          .map(
+            (num) =>
+              `<span class="fixed-chip">${num}<button type="button" class="fixed-chip-remove" data-remove-num="${num}" aria-label="${num} 제거">✕</button></span>`
+          )
+          .join("");
+
+        if (fixedNumbers.length === 0) {
+          fixedBallsRow.innerHTML =
+            '<span class="empty-inline-note">지정한 번호가 없습니다. 번호를 추가하면 추첨에 포함됩니다.</span>';
+          return;
+        }
+
+        fixedBallsRow.innerHTML = createBallsHtml(fixedNumbers, false);
+      }
+
+      function addFixedNumber(rawValue) {
+        const num = Number(rawValue);
+        if (!Number.isInteger(num) || num < 1 || num > 45) {
+          showToast("1부터 45 사이의 숫자를 입력해 주세요.");
+          return;
+        }
+        if (fixedNumbers.includes(num)) {
+          showToast("이미 지정한 번호입니다.");
+          return;
+        }
+        if (fixedNumbers.length >= MAX_FIXED_NUMBERS) {
+          showToast(`지정 번호는 최대 ${MAX_FIXED_NUMBERS}개까지 가능합니다.`);
+          return;
+        }
+
+        fixedNumbers = [...fixedNumbers, num].sort((a, b) => a - b);
+        saveFixedNumbers();
+        renderFixedSection();
+        fixedNumInput.value = "";
+        fixedNumInput.focus();
+      }
+
+      function removeFixedNumber(num) {
+        fixedNumbers = fixedNumbers.filter((n) => n !== num);
+        saveFixedNumbers();
+        renderFixedSection();
+      }
+
       function pickSixNumbers() {
-        const picked = [];
+        const picked = [...fixedNumbers];
         while (picked.length < 6) {
           const num = Math.floor(Math.random() * 45) + 1;
           if (!picked.includes(num)) picked.push(num);
         }
-        return picked.sort((a, b) => a - b);
+        return picked.slice(0, 6).sort((a, b) => a - b);
       }
 
       function getOrCreateDailyGeonyulPick() {
@@ -1610,10 +1878,17 @@
           .join("");
       }
 
+      function renderPlaceholderBalls() {
+        currentBallsRow.className = "balls-row is-empty";
+        currentBallsRow.innerHTML = Array.from(
+          { length: 6 },
+          (_, idx) => `<span class="placeholder-ball">${idx + 1}</span>`
+        ).join("");
+      }
+
       function renderCurrentNumbers(numbers) {
         if (!Array.isArray(numbers) || numbers.length !== 6) {
-          currentBallsRow.className = "balls-row is-empty";
-          currentBallsRow.innerHTML = "";
+          renderPlaceholderBalls();
           copyCurrentBtn.disabled = true;
           return;
         }
@@ -1752,6 +2027,41 @@
         fiveGameModal.classList.remove("is-open");
       }
 
+      addFixedNumBtn.addEventListener("click", () => {
+        addFixedNumber(fixedNumInput.value);
+      });
+
+      fixedNumInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          addFixedNumber(fixedNumInput.value);
+        }
+      });
+
+      clearFixedNumBtn.addEventListener("click", () => {
+        fixedNumbers = [];
+        saveFixedNumbers();
+        renderFixedSection();
+        showToast("지정 번호가 초기화되었습니다.");
+      });
+
+      fixedChipsWrap.addEventListener("click", (event) => {
+        const removeBtn = event.target.closest("[data-remove-num]");
+        if (!removeBtn) return;
+        const num = Number(removeBtn.dataset.removeNum);
+        removeFixedNumber(num);
+      });
+
+      copyFixedBtn.addEventListener("click", async () => {
+        if (!fixedNumbers.length) return;
+        try {
+          await copyTextToClipboard(fixedNumbers.join(", "));
+          showToast("지정한 번호가 복사되었습니다.");
+        } catch {
+          showToast("복사에 실패했습니다.");
+        }
+      });
+
       drawBtn.addEventListener("click", () => {
         drawBtn.classList.remove("is-bursting");
         void drawBtn.offsetWidth;
@@ -1843,6 +2153,8 @@
       populateStarfield();
       applyRandomTheme();
       setDailyMessage();
+      renderFixedSection();
+      renderPlaceholderBalls();
       renderGeonyulPick();
       renderHistory();
       loadLottoHistoryJson();
