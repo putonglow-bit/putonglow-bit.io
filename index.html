@@ -8,12 +8,12 @@
       :root {
         --body-bg: radial-gradient(
             circle at 15% 15%,
-            rgba(212, 175, 55, 0.14) 0%,
+            rgba(212, 175, 55, 0.16) 0%,
             transparent 42%
           ),
           radial-gradient(
             circle at 85% 20%,
-            rgba(180, 83, 9, 0.16) 0%,
+            rgba(180, 83, 9, 0.18) 0%,
             transparent 45%
           ),
           linear-gradient(145deg, #090d16 0%, #111827 52%, #1c1917 100%);
@@ -46,15 +46,63 @@
         --footer-bg: rgba(15, 23, 42, 0.78);
         --footer-color: #e2e8f0;
         --footer-border: rgba(234, 179, 8, 0.25);
+
+        /* 반응형 제어 변수 */
+        --ball-size: 54px;
+        --ball-font: 1.42rem;
+        --ball-gap: 8px;
+        --card-padding: 18px 22px;
       }
 
       * {
         box-sizing: border-box;
       }
 
+      @keyframes bgFlow {
+        0% {
+          background-position: 0% 50%;
+        }
+        50% {
+          background-position: 100% 50%;
+        }
+        100% {
+          background-position: 0% 50%;
+        }
+      }
+
+      @keyframes titleShimmer {
+        0% {
+          background-position: 0% 50%;
+        }
+        50% {
+          background-position: 100% 50%;
+        }
+        100% {
+          background-position: 0% 50%;
+        }
+      }
+
+      @keyframes ballSheen {
+        0% {
+          transform: translateX(-140%) rotate(28deg);
+          opacity: 0;
+        }
+        20% {
+          opacity: 0.75;
+        }
+        55% {
+          transform: translateX(150%) rotate(28deg);
+          opacity: 0;
+        }
+        100% {
+          transform: translateX(150%) rotate(28deg);
+          opacity: 0;
+        }
+      }
+
       body {
         background: var(--body-bg);
-        background-size: cover;
+        background-size: 165% 165%;
         background-attachment: fixed;
         min-height: 100vh;
         margin: 0;
@@ -64,32 +112,44 @@
         flex-direction: column;
         align-items: center;
         padding: 52px 16px 90px;
+        will-change: background-position;
+        animation: bgFlow 14s ease-in-out infinite;
         transition: background 0.45s ease;
       }
 
       h1 {
         background: var(--title-gradient);
+        background-size: 200% auto;
         -webkit-background-clip: text;
         background-clip: text;
         color: transparent;
-        font-size: 2.35rem;
+        font-size: clamp(1.55rem, 5.2vw, 2.35rem);
         font-weight: 900;
-        letter-spacing: 1.5px;
+        letter-spacing: 1px;
         line-height: 1.32;
         margin: 0 0 24px;
         text-align: center;
         filter: drop-shadow(0 4px 14px var(--title-shadow));
+        animation: titleShimmer 6s linear infinite;
         transition: filter 0.3s ease;
+      }
+
+      .top-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 34px;
       }
 
       .draw-btn {
         padding: 13px 32px;
-        margin-bottom: 34px;
         border: 1px solid rgba(254, 240, 138, 0.55);
         border-radius: 999px;
         background: var(--primary-btn-gradient);
         color: var(--primary-btn-text);
-        font-size: 1.05rem;
+        font-size: clamp(0.95rem, 3.6vw, 1.05rem);
         font-weight: 800;
         letter-spacing: 0.6px;
         cursor: pointer;
@@ -112,6 +172,43 @@
 
       .draw-btn:active {
         transform: translateY(0) scale(0.98);
+      }
+
+      .copy-all-btn {
+        padding: 13px 22px;
+        border: 1px solid var(--chip-border);
+        border-radius: 999px;
+        background: var(--card-bg);
+        color: var(--accent-color);
+        font-size: clamp(0.9rem, 3.4vw, 0.98rem);
+        font-weight: 800;
+        cursor: pointer;
+        backdrop-filter: blur(12px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
+        transition:
+          background 0.2s ease,
+          color 0.2s ease,
+          transform 0.2s ease,
+          border-color 0.2s ease,
+          opacity 0.2s ease;
+      }
+
+      .copy-all-btn:hover:not(:disabled) {
+        background: var(--accent-hover-bg);
+        color: var(--accent-hover-text);
+        border-color: transparent;
+        transform: translateY(-2px);
+      }
+
+      .copy-all-btn:active:not(:disabled) {
+        transform: scale(0.98);
+      }
+
+      .copy-all-btn:disabled,
+      .copy-game-btn:disabled {
+        opacity: 0.42;
+        cursor: not-allowed;
+        transform: none;
       }
 
       @keyframes popIn {
@@ -137,7 +234,7 @@
         flex-direction: column;
         gap: 18px;
         width: 100%;
-        max-width: 820px;
+        max-width: 860px;
       }
 
       .lotto-wrap {
@@ -145,8 +242,8 @@
         flex-wrap: wrap;
         justify-content: center;
         align-items: center;
-        gap: 10px;
-        padding: 18px 22px;
+        gap: 12px;
+        padding: var(--card-padding);
         border-radius: 22px;
         background: var(--card-bg);
         border: 1px solid var(--card-border);
@@ -154,6 +251,15 @@
         box-shadow:
           var(--card-shadow),
           inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      }
+
+      /* 6개 로또 공을 항상 한 줄로 유지하는 컨테이너 */
+      .balls-row {
+        display: flex;
+        flex-wrap: nowrap;
+        justify-content: center;
+        align-items: center;
+        gap: var(--ball-gap);
       }
 
       .game-label {
@@ -165,12 +271,20 @@
         border: 1px solid var(--chip-border);
         padding: 6px 13px;
         border-radius: 999px;
-        margin-right: 4px;
+        white-space: nowrap;
       }
 
-      .redraw-btn {
-        margin-left: 6px;
-        padding: 7px 15px;
+      .row-actions {
+        display: flex;
+        flex-wrap: nowrap;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .redraw-btn,
+      .copy-game-btn {
+        padding: 7px 14px;
         border: 1px solid var(--chip-border);
         border-radius: 999px;
         background: rgba(15, 23, 42, 0.65);
@@ -178,43 +292,73 @@
         font-size: 0.84rem;
         font-weight: 700;
         cursor: pointer;
+        white-space: nowrap;
         transition:
           background 0.2s ease,
           color 0.2s ease,
           border-color 0.2s ease,
-          transform 0.18s ease;
+          transform 0.18s ease,
+          opacity 0.2s ease;
       }
 
-      .redraw-btn:hover {
+      .copy-game-btn {
+        color: var(--chip-color);
+      }
+
+      .redraw-btn:hover:not(:disabled),
+      .copy-game-btn:hover:not(:disabled) {
         background: var(--accent-hover-bg);
         color: var(--accent-hover-text);
         border-color: transparent;
         transform: translateY(-1px);
       }
 
-      .redraw-btn:active {
+      .redraw-btn:active:not(:disabled),
+      .copy-game-btn:active:not(:disabled) {
         transform: scale(0.97);
       }
 
-      .lotto-wrap > div.ball {
+      .balls-row > div.ball {
         position: relative;
+        overflow: hidden;
+        flex: 0 0 var(--ball-size);
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 56px;
-        height: 56px;
+        width: var(--ball-size);
+        height: var(--ball-size);
         border: 2px solid rgba(255, 255, 255, 0.45);
         border-radius: 50%;
-        margin: 0 4px;
-        font-size: 1.48rem;
+        font-size: var(--ball-font);
         font-weight: 800;
         color: #0f172a;
-        cursor: pointer;
+        cursor: default;
         opacity: 0;
         animation: popIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         transition:
           transform 0.22s ease,
-          box-shadow 0.22s ease;
+          box-shadow 0.22s ease,
+          width 0.2s ease,
+          height 0.2s ease,
+          font-size 0.2s ease;
+      }
+
+      .balls-row > div.ball.revealed {
+        cursor: pointer;
+      }
+
+      /* 추첨 전 빈 공 슬롯 스타일 */
+      .ball-empty {
+        background: radial-gradient(
+          circle at 30% 24%,
+          rgba(148, 163, 184, 0.14) 0%,
+          rgba(30, 41, 59, 0.45) 60%,
+          rgba(15, 23, 42, 0.72) 100%
+        );
+        border-color: rgba(250, 204, 21, 0.22) !important;
+        box-shadow:
+          inset 0 2px 5px rgba(255, 255, 255, 0.06),
+          0 6px 14px rgba(0, 0, 0, 0.28);
       }
 
       .ball-1-10 {
@@ -285,31 +429,101 @@
           inset 0 -5px 10px rgba(6, 78, 59, 0.35);
       }
 
-      .lotto-wrap > div.ball::before {
+      /* 고정 하이라이트 점 */
+      .balls-row > div.ball::before {
         content: "";
         position: absolute;
-        top: 6px;
-        left: 12px;
-        width: 20px;
-        height: 9px;
+        top: 11%;
+        left: 21%;
+        width: 36%;
+        height: 16%;
         border-radius: 50%;
         background: rgba(255, 255, 255, 0.72);
         transform: rotate(-22deg);
         pointer-events: none;
+        z-index: 1;
       }
 
-      .lotto-wrap > div.ball:hover {
+      .balls-row > div.ball.ball-empty::before {
+        background: rgba(255, 255, 255, 0.18);
+      }
+
+      /* 흐르는 광택 그라데이션 */
+      .balls-row > div.ball.revealed::after {
+        content: "";
+        position: absolute;
+        top: -35%;
+        left: -35%;
+        width: 55%;
+        height: 170%;
+        background: linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0) 0%,
+          rgba(255, 255, 255, 0.38) 50%,
+          rgba(255, 255, 255, 0) 100%
+        );
+        transform: translateX(-140%) rotate(28deg);
+        animation: ballSheen 4.2s ease-in-out infinite;
+        pointer-events: none;
+        z-index: 2;
+      }
+
+      .balls-row > div.ball.revealed:nth-child(2)::after {
+        animation-delay: 0.35s;
+      }
+      .balls-row > div.ball.revealed:nth-child(3)::after {
+        animation-delay: 0.7s;
+      }
+      .balls-row > div.ball.revealed:nth-child(4)::after {
+        animation-delay: 1.05s;
+      }
+      .balls-row > div.ball.revealed:nth-child(5)::after {
+        animation-delay: 1.4s;
+      }
+      .balls-row > div.ball.revealed:nth-child(6)::after {
+        animation-delay: 1.75s;
+      }
+
+      .balls-row > div.ball.revealed:hover {
         transform: translateY(-6px) scale(1.08);
         box-shadow:
           0 16px 28px rgba(0, 0, 0, 0.48),
           0 0 16px rgba(250, 204, 21, 0.25);
       }
 
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: 24px;
+        transform: translate(-50%, 16px);
+        background: rgba(15, 23, 42, 0.92);
+        color: #fef08a;
+        border: 1px solid var(--chip-border);
+        padding: 10px 20px;
+        border-radius: 999px;
+        font-size: 0.88rem;
+        font-weight: 700;
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+        backdrop-filter: blur(12px);
+        opacity: 0;
+        pointer-events: none;
+        transition:
+          opacity 0.25s ease,
+          transform 0.25s ease;
+        z-index: 30;
+        white-space: nowrap;
+      }
+
+      .toast.show {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+
       .copyright-footer {
         position: fixed;
-        right: 18px;
-        bottom: 14px;
-        font-size: 0.78rem;
+        right: 14px;
+        bottom: 12px;
+        font-size: 0.76rem;
         font-weight: 600;
         color: var(--footer-color);
         background: var(--footer-bg);
@@ -321,14 +535,97 @@
         user-select: none;
         z-index: 10;
       }
+
+      /* 모바일 화면 (640px 이하) */
+      @media (max-width: 640px) {
+        :root {
+          --ball-size: clamp(36px, calc((100vw - 88px) / 6), 46px);
+          --ball-font: clamp(0.95rem, 3.8vw, 1.15rem);
+          --ball-gap: clamp(4px, 1.4vw, 7px);
+          --card-padding: 14px 12px;
+        }
+
+        body {
+          padding: 32px 10px 84px;
+          background-attachment: scroll;
+          background-size: 200% 200%;
+          animation-duration: 18s;
+        }
+
+        h1 {
+          margin-bottom: 18px;
+          letter-spacing: 0.5px;
+        }
+
+        .top-actions {
+          gap: 8px;
+          margin-bottom: 24px;
+        }
+
+        .draw-btn {
+          padding: 11px 22px;
+        }
+
+        .copy-all-btn {
+          padding: 11px 18px;
+        }
+
+        .games-list {
+          gap: 12px;
+        }
+
+        .lotto-wrap {
+          flex-direction: column;
+          gap: 10px;
+          border-radius: 18px;
+        }
+
+        .game-label {
+          font-size: 0.8rem;
+          padding: 4px 11px;
+        }
+
+        .redraw-btn,
+        .copy-game-btn {
+          padding: 6px 12px;
+          font-size: 0.78rem;
+        }
+      }
+
+      /* 초소형 모바일 화면 (360px 이하) */
+      @media (max-width: 360px) {
+        :root {
+          --ball-size: 34px;
+          --ball-font: 0.88rem;
+          --ball-gap: 3px;
+          --card-padding: 12px 8px;
+        }
+
+        body {
+          padding: 24px 8px 80px;
+        }
+
+        .copyright-footer {
+          right: 10px;
+          bottom: 10px;
+          font-size: 0.7rem;
+          padding: 5px 10px;
+        }
+      }
     </style>
   </head>
   <body>
     <h1>6/45 당신의 인생을 빛나게! <br />🍀오늘의 행운 번호🍀</h1>
-    <button type="button" id="drawBtn" class="draw-btn">
-      5게임 한번에 뽑기
-    </button>
+    <div class="top-actions">
+      <button type="button" id="drawBtn" class="draw-btn">
+        5게임 한번에 뽑기
+      </button>
+      <button type="button" id="copyAllBtn" class="copy-all-btn" disabled>
+        5게임 전체 복사
+      </button>
+    </div>
     <div id="lottoContainer" class="games-list"></div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
     <footer class="copyright-footer">© 건율</footer>
 
     <script>
@@ -336,7 +633,7 @@
         {
           name: "royal-gold-noir",
           bodyBg:
-            "radial-gradient(circle at 15% 15%, rgba(212, 175, 55, 0.14) 0%, transparent 42%), radial-gradient(circle at 85% 20%, rgba(180, 83, 9, 0.16) 0%, transparent 45%), linear-gradient(145deg, #090d16 0%, #111827 52%, #1c1917 100%)",
+            "radial-gradient(circle at 15% 15%, rgba(212, 175, 55, 0.16) 0%, transparent 42%), radial-gradient(circle at 85% 20%, rgba(180, 83, 9, 0.18) 0%, transparent 45%), linear-gradient(145deg, #090d16 0%, #111827 52%, #1c1917 100%)",
           titleGradient:
             "linear-gradient(95deg, #fef08a 0%, #eab308 38%, #f59e0b 70%, #fde68a 100%)",
           titleShadow: "rgba(234, 179, 8, 0.25)",
@@ -357,7 +654,7 @@
         {
           name: "champagne-rose-velvet",
           bodyBg:
-            "radial-gradient(circle at 18% 18%, rgba(244, 114, 182, 0.14) 0%, transparent 44%), radial-gradient(circle at 82% 22%, rgba(251, 191, 36, 0.13) 0%, transparent 46%), linear-gradient(145deg, #120914 0%, #1f1024 52%, #18121e 100%)",
+            "radial-gradient(circle at 18% 18%, rgba(244, 114, 182, 0.16) 0%, transparent 44%), radial-gradient(circle at 82% 22%, rgba(251, 191, 36, 0.15) 0%, transparent 46%), linear-gradient(145deg, #120914 0%, #1f1024 52%, #18121e 100%)",
           titleGradient:
             "linear-gradient(95deg, #fbcfe8 0%, #f9a8d4 35%, #fde68a 72%, #f5d0fe 100%)",
           titleShadow: "rgba(244, 114, 182, 0.24)",
@@ -378,7 +675,7 @@
         {
           name: "emerald-obsidian",
           bodyBg:
-            "radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.14) 0%, transparent 44%), radial-gradient(circle at 85% 20%, rgba(212, 175, 55, 0.12) 0%, transparent 45%), linear-gradient(145deg, #06100e 0%, #0b1d19 52%, #111827 100%)",
+            "radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.16) 0%, transparent 44%), radial-gradient(circle at 85% 20%, rgba(212, 175, 55, 0.14) 0%, transparent 45%), linear-gradient(145deg, #06100e 0%, #0b1d19 52%, #111827 100%)",
           titleGradient:
             "linear-gradient(95deg, #a7f3d0 0%, #34d399 42%, #fde68a 82%, #6ee7b7 100%)",
           titleShadow: "rgba(16, 185, 129, 0.24)",
@@ -399,7 +696,7 @@
         {
           name: "sapphire-platinum",
           bodyBg:
-            "radial-gradient(circle at 16% 16%, rgba(96, 165, 250, 0.15) 0%, transparent 44%), radial-gradient(circle at 84% 20%, rgba(192, 132, 252, 0.13) 0%, transparent 45%), linear-gradient(145deg, #070c18 0%, #0f172a 52%, #17192c 100%)",
+            "radial-gradient(circle at 16% 16%, rgba(96, 165, 250, 0.17) 0%, transparent 44%), radial-gradient(circle at 84% 20%, rgba(192, 132, 252, 0.15) 0%, transparent 45%), linear-gradient(145deg, #070c18 0%, #0f172a 52%, #17192c 100%)",
           titleGradient:
             "linear-gradient(95deg, #f8fafc 0%, #93c5fd 38%, #e2e8f0 68%, #c4b5fd 100%)",
           titleShadow: "rgba(147, 197, 253, 0.24)",
@@ -419,11 +716,18 @@
         },
       ];
 
-      function applyRandomTheme() {
-        const idx = Math.floor(Math.random() * COLOR_THEMES.length);
-        const theme = COLOR_THEMES[idx];
-        const root = document.documentElement.style;
+      let currentThemeName = null;
 
+      function applyRandomTheme() {
+        const candidates = COLOR_THEMES.filter(
+          (t) => t.name !== currentThemeName,
+        );
+        const pool = candidates.length > 0 ? candidates : COLOR_THEMES;
+        const idx = Math.floor(Math.random() * pool.length);
+        const theme = pool[idx];
+        currentThemeName = theme.name;
+
+        const root = document.documentElement.style;
         root.setProperty("--body-bg", theme.bodyBg);
         root.setProperty("--title-gradient", theme.titleGradient);
         root.setProperty("--title-shadow", theme.titleShadow);
@@ -443,7 +747,54 @@
 
       const GAME_COUNT = 5;
       const lottoContainer = document.querySelector("#lottoContainer");
+      const copyAllBtn = document.querySelector("#copyAllBtn");
+      const toastEl = document.querySelector("#toast");
+
       let currentGames = [];
+      let toastTimer = null;
+
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove("show");
+        }, 2000);
+      }
+
+      async function copyTextToClipboard(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return;
+        }
+
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        textarea.style.position = "fixed";
+        textarea.style.left = "-9999px";
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand("copy");
+        document.body.removeChild(textarea);
+      }
+
+      function formatSingleGameText(numbers, gameIndex) {
+        return `${gameIndex + 1}게임: ${numbers.join(", ")}`;
+      }
+
+      function formatAllGamesText(games) {
+        return games
+          .filter((g) => Array.isArray(g.numbers) && g.numbers.length === 6)
+          .map((g, idx) => formatSingleGameText(g.numbers, idx))
+          .join("\n");
+      }
+
+      function updateCopyAllButtonState() {
+        const hasAnyDrawnGame = currentGames.some(
+          (g) => Array.isArray(g.numbers) && g.numbers.length === 6,
+        );
+        copyAllBtn.disabled = !hasAnyDrawnGame;
+      }
 
       function pickMainNumbers() {
         const picked = [];
@@ -466,18 +817,32 @@
         return "ball-41-45";
       }
 
-      function renderGameHtml(numbers, gameIndex, useStaggerDelay = true) {
+      function renderGameHtml(gameObj, gameIndex, useStaggerDelay = true) {
+        const isDrawn =
+          Array.isArray(gameObj.numbers) && gameObj.numbers.length === 6;
         const baseDelay = useStaggerDelay ? gameIndex * 0.12 : 0;
-        let rowHtml = `<div class="lotto-wrap" data-game-index="${gameIndex}"><span class="game-label">${gameIndex + 1}게임</span>`;
 
-        for (let i = 0; i < numbers.length; i++) {
-          const num = numbers[i];
-          const colorClass = getBallColorClass(num);
-          const delay = (baseDelay + i * 0.05).toFixed(2);
-          rowHtml += `<div class="ball ${colorClass}" data-ball-num="${num}" style="animation-delay: ${delay}s;">${num}</div>`;
+        let rowHtml = `<div class="lotto-wrap" data-game-index="${gameIndex}"><span class="game-label">${gameIndex + 1}게임</span><div class="balls-row">`;
+
+        if (!isDrawn) {
+          for (let i = 0; i < 6; i++) {
+            const delay = (baseDelay + i * 0.04).toFixed(2);
+            rowHtml += `<div class="ball ball-empty" style="animation-delay: ${delay}s;"></div>`;
+          }
+        } else {
+          for (let i = 0; i < gameObj.numbers.length; i++) {
+            const num = gameObj.numbers[i];
+            const colorClass = getBallColorClass(num);
+            const delay = (baseDelay + i * 0.05).toFixed(2);
+            rowHtml += `<div class="ball revealed ${colorClass}" data-ball-num="${num}" style="animation-delay: ${delay}s;">${num}</div>`;
+          }
         }
 
-        rowHtml += `<button type="button" class="redraw-btn" data-game-index="${gameIndex}">${gameIndex + 1}게임 다시 뽑기</button>`;
+        const actionLabel = isDrawn
+          ? `${gameIndex + 1}게임 다시 뽑기`
+          : `${gameIndex + 1}게임 뽑기`;
+
+        rowHtml += `</div><div class="row-actions"><button type="button" class="redraw-btn" data-game-index="${gameIndex}">${actionLabel}</button><button type="button" class="copy-game-btn" data-game-index="${gameIndex}" ${isDrawn ? "" : "disabled"}>복사</button></div>`;
         rowHtml += "</div>";
 
         return rowHtml;
@@ -496,6 +861,7 @@
           false,
         ).trim();
         targetRow.replaceWith(temp.firstElementChild);
+        updateCopyAllButtonState();
       }
 
       function syncAllGameRows() {
@@ -504,37 +870,85 @@
           allHtml += renderGameHtml(currentGames[g], g, true);
         }
         lottoContainer.innerHTML = allHtml;
+        updateCopyAllButtonState();
+      }
+
+      function initHiddenGames() {
+        currentGames = Array.from({ length: GAME_COUNT }, () => ({
+          numbers: null,
+        }));
+        syncAllGameRows();
       }
 
       function redrawSingleGame(gameIndex) {
         if (!currentGames[gameIndex]) return;
 
-        currentGames[gameIndex] = pickMainNumbers();
+        currentGames[gameIndex] = { numbers: pickMainNumbers() };
         replaceSingleGameRow(gameIndex);
       }
 
       function renderAllGames() {
-        currentGames = [];
-        for (let g = 0; g < GAME_COUNT; g++) {
-          currentGames.push(pickMainNumbers());
-        }
+        currentGames = Array.from({ length: GAME_COUNT }, () => ({
+          numbers: pickMainNumbers(),
+        }));
         syncAllGameRows();
       }
 
-      lottoContainer.addEventListener("click", (event) => {
-        const btn = event.target.closest(".redraw-btn");
-        if (!btn) return;
+      lottoContainer.addEventListener("click", async (event) => {
+        const redrawBtn = event.target.closest(".redraw-btn");
+        if (redrawBtn) {
+          applyRandomTheme();
+          const gameIndex = Number(redrawBtn.dataset.gameIndex);
+          redrawSingleGame(gameIndex);
+          return;
+        }
 
-        const gameIndex = Number(btn.dataset.gameIndex);
-        redrawSingleGame(gameIndex);
+        const copyGameBtn = event.target.closest(".copy-game-btn");
+        if (copyGameBtn && !copyGameBtn.disabled) {
+          applyRandomTheme();
+          const gameIndex = Number(copyGameBtn.dataset.gameIndex);
+          const numbers = currentGames[gameIndex]?.numbers;
+          if (!numbers) return;
+
+          try {
+            await copyTextToClipboard(formatSingleGameText(numbers, gameIndex));
+            const originalLabel = copyGameBtn.textContent;
+            copyGameBtn.textContent = "복사됨!";
+            showToast(`${gameIndex + 1}게임 번호가 복사되었습니다.`);
+            setTimeout(() => {
+              copyGameBtn.textContent = originalLabel;
+            }, 1200);
+          } catch {
+            showToast("복사에 실패했습니다. 다시 시도해 주세요.");
+          }
+        }
       });
 
-      document
-        .querySelector("#drawBtn")
-        .addEventListener("click", renderAllGames);
+      copyAllBtn.addEventListener("click", async () => {
+        applyRandomTheme();
+        const text = formatAllGamesText(currentGames);
+        if (!text) return;
+
+        try {
+          await copyTextToClipboard(text);
+          const originalLabel = copyAllBtn.textContent;
+          copyAllBtn.textContent = "전체 복사됨!";
+          showToast("뽑힌 번호가 클립보드에 복사되었습니다.");
+          setTimeout(() => {
+            copyAllBtn.textContent = originalLabel;
+          }, 1400);
+        } catch {
+          showToast("복사에 실패했습니다. 다시 시도해 주세요.");
+        }
+      });
+
+      document.querySelector("#drawBtn").addEventListener("click", () => {
+        applyRandomTheme();
+        renderAllGames();
+      });
 
       applyRandomTheme();
-      renderAllGames();
+      initHiddenGames();
     </script>
   </body>
 </html>
