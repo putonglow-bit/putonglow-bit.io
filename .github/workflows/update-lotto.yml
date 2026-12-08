@@ -1,3 +1,28 @@
+name: Update Last 10 Lotto Rounds
+
+on:
+  schedule:
+    - cron: "0 13 * * 6"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-lotto:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Fetch latest 10 lotto rounds
+        run: node scripts/fetch-lotto.mjs
+
       - name: Commit and push if updated
         run: |
           ls -la lotto-history.json || echo "File missing"
